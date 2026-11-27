@@ -261,8 +261,8 @@ class LoadingState extends MusicBeatState
 					if (menuID < 0){
 						menuID = FlxG.random.int(0, menuIma.length - 1);
 					}
-					for (ima in menuIma){
-						ima = 'loadingscreen/' + ima;
+					for (ima in 0...menuIma.length){
+						menuIma[ima] = 'loadingscreen/' + menuIma[ima];
 					}
 				}else{
 					menuIma = ['funkay'];

@@ -44,7 +44,8 @@ class Note extends #if MC_TOOLS_ALLOWED FlxSkewedSprite #else FlxSprite #end
 	public var pressAble:Bool = false;
 	public var noteData:Int = 0;
 	public var canBeHit:Bool = false;
-	public var tooLate:Bool = false;
+	public var tooLate:Bool = false;	
+	public static var SUSTAIN_SIZE:Int = 44;
 	public var wasGoodHit:Bool = false;
 	public var ignoreNote:Bool = false;
 	public var hitByOpponent:Bool = false;
@@ -485,7 +486,7 @@ class Note extends #if MC_TOOLS_ALLOWED FlxSkewedSprite #else FlxSprite #end
 			x = strumX + offsetX + Math.cos(angleDir) * distance;
 		
 		if(copyAlpha)
-			alpha = strumAlpha;
+			alpha = strumAlpha * multAlpha;
 
 		if(copyY)
 		{
@@ -495,17 +496,12 @@ class Note extends #if MC_TOOLS_ALLOWED FlxSkewedSprite #else FlxSprite #end
 				
 				if(myStrum.downScroll)
 					{
-						if (animation.curAnim.name.endsWith('end')) {
-							y += 10.5 * (fakeCrochet / 400) * 1.5 * songSpeed + (46 * (songSpeed - 1));
-							y -= 46 * (1 - (fakeCrochet / 600)) * songSpeed;
-							if(isPixelNote) {
-								y += 8 + (6 - originalHeightForCalcs) * PlayState.daPixelZoom;
-							} else {
-								y -= 19;
-							}
-						}
-						y += (swagWidth / 2) - (60.5 * (songSpeed - 1));
-						y += 27.5 * ((bpm / 100) - 1) * (songSpeed - 1);
+						
+					if(PlayState.isPixelStage)
+					{
+						y -= PlayState.daPixelZoom * 9.5;
+					}
+						y -= (frameHeight * scale.y) - (Note.swagWidth / 2);
 					}
 				}
 		}

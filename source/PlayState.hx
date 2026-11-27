@@ -1098,7 +1098,7 @@ class PlayState extends MusicBeatState
 				addBehindGF(fastCar);
 
 			case 'schoolEvil':
-				var evilTrail = new FlxTrail(dad, null, 4, 24, 0.3, 0.069); //nice
+				var evilTrail = new FunkinTrail(dad, null, 4, 24, 0.3, 0.069); //nice
 				addBehindDad(evilTrail);
 		}
 
@@ -2639,7 +2639,7 @@ class PlayState extends MusicBeatState
 		if (sfxs != null)
 			sfxs.pause();
 		}
-
+		
 		// Song duration in a float, useful for the time left feature
 		songLength = FlxG.sound.music.length;
 		FlxTween.tween(timeBar, {alpha: 1}, 0.5, {ease: FlxEase.circOut});
@@ -2680,7 +2680,7 @@ class PlayState extends MusicBeatState
 		}
 		songSpeed = tempedSpeed;
 		var tempedVocals = vocals;
-
+		var startCrochet = ((60 / songData.bpm) * 1000) / 4;
 		if (songData.needsVoices)
 			tempedVocals = new FlxSound().loadEmbedded(Paths.voices(songData.song));
 		else
@@ -2711,6 +2711,7 @@ class PlayState extends MusicBeatState
 
 		var playerCounter:Int = 0;
 
+		var daBpm:Float = songData.bpm;
 		var daBeats:Int = 0; // Not exactly representative of 'daBeats' lol, just how much it has looped
 
 		var songName:String = Paths.formatToSongPath(songData.song);
@@ -2741,6 +2742,8 @@ class PlayState extends MusicBeatState
 
 		for (section in noteData)
 		{
+			if (section.changeBPM != null && section.changeBPM && section.bpm != null && daBpm != section.bpm)
+				daBpm = section.bpm;
 			for (songNotes in section.sectionNotes)
 			{
 				var daStrumTime:Float = songNotes[0];
@@ -2812,7 +2815,8 @@ class PlayState extends MusicBeatState
 					{
 						oldNote = tempedNotes[Std.int(tempedNotes.length - 1)];
 
-						var sustainNote:Note = new Note(daStrumTime + (Conductor.stepCrochet * susNote), daNoteData, oldNote, true);
+						var curStepCrochet:Float = 60 / daBpm * 1000 / 4.0;
+						var sustainNote:Note = new Note(daStrumTime + (curStepCrochet * susNote), daNoteData, oldNote, true);
 						callOnScripts("onGeneratedHold", [sustainNote]);
 						sustainNote.mustPress = gottaHitNote;
 						sustainNote.fieldIndex = daNoteField;
@@ -2826,7 +2830,26 @@ class PlayState extends MusicBeatState
 						allNotes.push(sustainNote);
 						sustainNote.zIndex = 1;
 						sustainNote.hitCallback = swagNote.hitCallback;
-						
+
+						sustainNote.correctionOffset = swagNote.height / 2;
+						if(!PlayState.isPixelStage)
+						{
+							if(oldNote.isSustainNote)
+							{
+								oldNote.scale.y *= Note.SUSTAIN_SIZE / oldNote.frameHeight;
+								oldNote.scale.y /= playbackRate;
+								oldNote.resizeByRatio(curStepCrochet / startCrochet);
+							}
+
+							if(downscroll)
+								sustainNote.correctionOffset = 0;
+						}
+						else if(oldNote.isSustainNote)
+						{
+							oldNote.scale.y /= playbackRate;
+							oldNote.resizeByRatio(curStepCrochet / startCrochet);
+						}
+
 						if (sustainNote.mustPress)
 						{
 							sustainNote.x += FlxG.width / 2; // general offset
