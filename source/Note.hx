@@ -36,6 +36,8 @@ class Note extends NoteObject
 	public static var swagWidth(default, set):Float = 160 * spriteScale;
 	public static var halfWidth(default, null):Float = swagWidth * 0.5;
 	
+	public static inline final pixelsPerMS:Float = 0.45;
+
 	@:noCompletion private static function set_swagWidth(val:Float) {
 		halfWidth = val * 0.5;
 		return swagWidth = val;

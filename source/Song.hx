@@ -42,6 +42,7 @@ class Song
 	public var loaded:Bool = false;
 	public var luaArray:Array<FunkinLua> = [];
 	public var hscriptArray:Array<FunkinHScript> = [];
+	public var noteQueue:Array<Array<Array<Note>>> = [];
 	public var scripts:Array<FunkinScript> = [];
 	public var song:String;
 	public var notes:Array<Note> = [];

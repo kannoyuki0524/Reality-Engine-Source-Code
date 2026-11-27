@@ -88,6 +88,18 @@ import mobile.MobileControls;
 #end
 
 using StringTools;
+@:structInit
+class SpeedEvent
+{
+	public var position:Float; // the y position where the change happens (modManager.getVisPos(songTime))
+	public var startTime:Float; // the song position (conductor.songTime) where the change starts
+	#if EASED_SVs
+	public var startSpeed:Float; // the previous event's speed
+	public var endTime:Null<Float> = null; // the song position (conductor.songTime) when the change ends
+	public var easeFunc:EaseFunction = FlxEase.linear;
+	#end
+	public var speed:Float; // speed mult after the change
+}
 class PlayState extends MusicBeatState
 {
 	public static var STRUM_X = 42;
@@ -186,7 +198,7 @@ class PlayState extends MusicBeatState
 	private static var prevCamFollow:FlxPoint;
 	private static var prevCamFollowPos:FlxObject;
 
-	public var strumLineNotes:PlayField;
+	public var strumLineNotes:FlxTypedGroup<StrumNote>;
 	public var opponentStrums:PlayField;
 	public var playerStrums:PlayField;
 	public var strumTargets:Array<PlayField> = [];
@@ -258,6 +270,8 @@ class PlayState extends MusicBeatState
 	public static var changedDifficulty:Bool = false;
 	public static var chartingMode:Bool = false;
 
+	var speedChanges:Array<SpeedEvent> = [];
+	public var currentSV:SpeedEvent = {position: 0, startTime: 0, speed: 1, #if EASED_SVs startSpeed: 1, #end};
 	//Gameplay settings
 	public var healthGain:Float = 1;
 	public var healthLoss:Float = 1;
@@ -431,6 +445,19 @@ class PlayState extends MusicBeatState
 
 		if (FlxG.sound.music != null)
 			FlxG.sound.music.stop();
+
+		speedChanges.push({
+			position: -6000 * Note.pixelsPerMS,
+			startTime: -6000,
+			speed: 1,
+			#if EASED_SVs
+			startSpeed: 1,
+			#end
+		});
+
+		#if EASED_SVs
+		resetSVDeltas(speedChanges);
+		#end
 
 		// Gameplay settings
 		camZooms = ClientPrefs.camZooms;
@@ -1162,7 +1189,7 @@ class PlayState extends MusicBeatState
 		add(timeTxt);
 		timeBarBG.sprTracker = timeBar;
 
-		strumLineNotes = new PlayField();
+		strumLineNotes = new FlxTypedGroup<StrumNote>();
 
 
 		if(ClientPrefs.timeBarType == 'Song Name')
@@ -1174,15 +1201,24 @@ class PlayState extends MusicBeatState
 		var splash:NoteSplash = new NoteSplash(100, 100, 0);
 		grpNoteSplashes.add(splash);
 		splash.alpha = 0.0;
-
+		for (i in 0...strumAmount){
+			var playfield = new PlayField();
+			playfield.playerId = i;
+			playfield.modNumber = playfields.members.length;
+			initPlayfield(field);
+			playfields.add(playfield);
+			playfield.cameras = [camHUD];
+		}
 		opponentStrums = new PlayField();
 		playerStrums = new PlayField();
 
 		// startCountdown();
-		add(strumLineNotes);
+		//add(strumLineNotes);
+		add(playfields);
+		add(notefields);
 
 		notes = new FlxTypedGroup<Note>();
-		add(notes);
+		//add(notes);
 		
 		songSpeedType = ClientPrefs.getGameplaySetting('scrolltype','multiplicative');
 
@@ -1526,6 +1562,22 @@ class PlayState extends MusicBeatState
 		Paths.clearUnusedMemory();
 		
 		CustomFadeTransition.nextCamera = camPauseHUD;
+	}
+
+	// good to call this whenever you make a playfield
+	public function initPlayfield(field:PlayField){
+		notefields.add(field.noteField);
+
+		field.holdPressCallback = pressHold;
+		field.holdStepCallback = stepHold;
+		field.holdReleaseCallback = releaseHold;
+
+		field.noteSpawned.add(field_noteSpawned);
+		field.noteRemoved.add(field_noteRemoved);
+
+		field.noteMissed.add(field_noteMissed);
+		field.holdDropped.add(field_holdDropped);
+		field.holdFinished.add(field_holdFinished);
 	}
 
 	public function startIntro(){
@@ -2663,6 +2715,66 @@ class PlayState extends MusicBeatState
 		callOnScripts('onSongStart', []);
 	}
 
+	#if EASED_SVs
+	var lastSVTime:Float = 0;
+	var lastSVElapsed:Float = 0;
+	var lastSVPos:Float = 0;
+
+	inline function resetSVDeltas(curSC){
+		if(curSC.length > 0){
+			lastSVTime = curSC[0].startTime;
+			lastSVElapsed = 0;
+			lastSVPos = curSC[0].position;
+		}else{
+			lastSVTime = -5000;
+			lastSVElapsed = 0;
+			lastSVPos = -5000 * Note.pixelsPerMS;
+		}
+	}
+	#end
+
+	public function getTimeFromSV(time:Float, event:SpeedEvent):Float {
+		#if EASED_SVs
+		var func:EaseFunction = event.easeFunc;
+		if (event.endTime != null) {
+			var timeElapsed:Float = FlxMath.remapToRange(time, event.startTime, event.endTime, 0, 1);
+			if(timeElapsed > 1)timeElapsed = 1;
+			if(timeElapsed < 0)timeElapsed = 0;
+			var currentSpeed = FlxMath.lerp(event.startSpeed, event.speed, func(lastSVElapsed));
+
+			var toAdd:Float = time - lastSVTime;
+			var finalPosition:Float = lastSVPos + toAdd * currentSpeed;
+
+			lastSVPos = finalPosition;
+			lastSVTime = time;
+			lastSVElapsed = timeElapsed;
+			return finalPosition;
+		}
+		#end
+
+		return event.position + ((time - event.startTime) * Note.pixelsPerMS * event.speed);
+	}
+
+	public function getSV(time:Float){
+		var svIndex:Int = 0;
+
+		var event:SpeedEvent = speedChanges[svIndex];
+		if (svIndex < speedChanges.length - 1) {
+			while (speedChanges[svIndex + 1] != null && speedChanges[svIndex + 1].startTime <= time) {
+				event = speedChanges[svIndex + 1];
+				svIndex++;
+			}
+		}
+
+		return event;
+	}
+
+	public function getNoteInitialTime(time:Float)
+	{
+		var event:SpeedEvent = getSV(time);
+		return getTimeFromSV(time, event);
+	}
+
 	var debugNum:Int = 0;
 	private var noteTypeMap:Map<String, Bool> = new Map<String, Bool>();
 	private var eventPushedMap:Map<String, Bool> = new Map<String, Bool>();
@@ -2670,6 +2782,14 @@ class PlayState extends MusicBeatState
 	{
 		// FlxG.log.add(ChartParser.parse());
 		var ogSpeed = songSpeed;
+		var tempedSpeedChanges = [{
+			position: -6000 * Note.pixelsPerMS,
+			startTime: -6000,
+			speed: 1,
+			#if EASED_SVs
+			startSpeed: 1,
+			#end
+		}];
 		var tempedSpeed = songData.speed;
 		switch(songSpeedType)
 		{
@@ -2702,6 +2822,7 @@ class PlayState extends MusicBeatState
 		FlxG.sound.defaultMusicGroup.add(tempedInst);
 		FlxG.sound.list.add(tempedSfx);
 		var tempedNotes:Array<Note> = [];
+		var tempedQueuedNotes:Array<Array<Array<Note>>> = [];
 		var tempedEvents:Array<EventNote> = [];
 		//var tempedNotes = new FlxTypedGroup<Note>(); BRUH
 		var noteData:Array<SwagSection> = [];
@@ -2740,6 +2861,22 @@ class PlayState extends MusicBeatState
 			}
 		}
 
+		for (event in songData.events) //Event Notes
+		{
+			for (i in 0...event[1].length)
+			{
+				var newEventNote:Array<Dynamic> = [event[0], event[1][i][0], event[1][i][1], event[1][i][2]];
+				var subEvent:EventNote = {
+					strumTime: newEventNote[0] + ClientPrefs.noteOffset,
+					event: newEventNote[1],
+					value1: newEventNote[2],
+					value2: newEventNote[3]
+				};
+				subEvent.strumTime -= eventNoteEarlyTrigger(subEvent);
+				tempedEvents.push(subEvent);
+				eventPushed(subEvent);
+			}
+		}
 		for (section in noteData)
 		{
 			if (section.changeBPM != null && section.changeBPM && section.bpm != null && daBpm != section.bpm)
@@ -2783,6 +2920,8 @@ class PlayState extends MusicBeatState
 				callOnScripts("onGeneratedNote", [swagNote]);
 				swagNote.mustPress = gottaHitNote;
 				swagNote.fieldIndex = daNoteField;
+				swagNote.field ??= (swagNote.fieldIndex >= 0) ? strumTargets[swagNote.fieldIndex] : null;
+
 				swagNote.pressAble = hitAble;
 				if (daNoteField == playerFieldID)
 				{
@@ -2797,6 +2936,7 @@ class PlayState extends MusicBeatState
 				swagNote.hitCallback = defaultNoteHit;
 				}
 				
+				swagNote.visualTime = getNoteInitialTime(swagNote.strumTime);
 				swagNote.sustainLength = songNotes[2];
 				swagNote.gfNote = (section.gfSection && (songNotes[1]<Note.NOTE_AMOUNT));
 				swagNote.noteType = songNotes[3];
@@ -2807,6 +2947,7 @@ class PlayState extends MusicBeatState
 				var susLength:Float = swagNote.sustainLength;
 
 				susLength = susLength / Conductor.stepCrochet;
+				swagNote.field.queue(swagNote);
 				tempedNotes.push(swagNote);
 				allNotes.push(swagNote);
 				var floorSus:Int = Math.floor(susLength);
@@ -2819,14 +2960,17 @@ class PlayState extends MusicBeatState
 						var sustainNote:Note = new Note(daStrumTime + (curStepCrochet * susNote), daNoteData, oldNote, true);
 						callOnScripts("onGeneratedHold", [sustainNote]);
 						sustainNote.mustPress = gottaHitNote;
+						sustainNote.visualTime = getNoteInitialTime(sustainNote.strumTime);
 						sustainNote.fieldIndex = daNoteField;
 						sustainNote.pressAble = hitAble;
+						sustainNote.field = swagNote.field;
 						sustainNote.gfNote = (section.gfSection && (songNotes[1]<4));
 						sustainNote.noteType = swagNote.noteType;
 						sustainNote.scrollFactor.set();
 						swagNote.tail.push(sustainNote);
 						sustainNote.parent = swagNote;
 						tempedNotes.push(sustainNote);
+						swagNote.field.queue(sustainNote);
 						allNotes.push(sustainNote);
 						sustainNote.zIndex = 1;
 						sustainNote.hitCallback = swagNote.hitCallback;
@@ -2885,35 +3029,31 @@ class PlayState extends MusicBeatState
 			}
 			daBeats += 1;
 		}
-		for (event in songData.events) //Event Notes
-		{
-			for (i in 0...event[1].length)
-			{
-				var newEventNote:Array<Dynamic> = [event[0], event[1][i][0], event[1][i][1], event[1][i][2]];
-				var subEvent:EventNote = {
-					strumTime: newEventNote[0] + ClientPrefs.noteOffset,
-					event: newEventNote[1],
-					value1: newEventNote[2],
-					value2: newEventNote[3]
-				};
-				subEvent.strumTime -= eventNoteEarlyTrigger(subEvent);
-				tempedEvents.push(subEvent);
-				eventPushed(subEvent);
-			}
-		}
 
 		// trace(unspawnNotes.length);
 		// playerCounter += 1;
 		songSpeed = ogSpeed;
 		tempedNotes.sort(sortByShit);
+		tempedSpeedChanges.sort(svSort);
+		#if EASED_SVs
+		resetSVDeltas(tempedSpeedChanges);
+		#end
+
 		if(tempedEvents.length > 1) { //No need to sort if there's a single one or none at all
 			tempedEvents.sort(sortByTime);
 		}
+		for (id => playfield in 0...strumTargets.length){
+			playfield.clearStackedNotes();
+			tempedQueuedNotes[id] = playfield.noteQueue;
+			playfield.noteQueue = [];
+		}
+
 		var newSong = new Song(songData);
 		newSong.notes = tempedNotes;
 		newSong.events = tempedEvents;
 		newSong.vocals = tempedVocals;
 		newSong.inst = tempedInst;
+		newSong.noteQueue = tempedQueuedNotes;
 		newSong.sfxs = tempedSfx;
 		newSong.speed = tempedSpeed;
 		loadedSongs.set(songName, newSong);
@@ -2950,7 +3090,9 @@ class PlayState extends MusicBeatState
 
 		Conductor.mapBPMChanges(songData.data);
 		Conductor.changeBPM(songData.data.bpm);
-		
+		for (id => playfield in 0...strumTargets.length){
+			playfield.noteQueue = songData.noteQueue[id];
+		}
 		curSong = songData.data.song;
 		
 		generatedMusic = true;
@@ -3090,9 +3232,9 @@ class PlayState extends MusicBeatState
 	public var skipArrowStartTween:Bool = false; //for lua
 	private function generateStaticArrows(player:Int):Void
 	{
-		var strumTarget = new PlayField();
-		if (player == 0) strumTarget = opponentStrums;
-		else if (player == 1) strumTarget = playerStrums;
+		var strumTarget = strumTargets[player];
+		/*
+		
 		for (i in 0...4)
 		{
 			// FlxG.log.add(i);
@@ -3111,7 +3253,7 @@ class PlayState extends MusicBeatState
 				//babyArrow.y -= 10;
 				babyArrow.alpha = 0;
 				FlxTween.tween(babyArrow, {/*y: babyArrow.y + 10,*/ alpha: targetAlpha}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i)});
-			}
+			/*}
 			else
 			{
 				babyArrow.alpha = targetAlpha;
@@ -3131,8 +3273,8 @@ class PlayState extends MusicBeatState
 			strumTarget.add(babyArrow);
 			strumLineNotes.add(babyArrow);
 			babyArrow.postAddedToGroup();
-		}
-		strumTargets.push(strumTarget);
+		}*/
+		strumTarget.generateStrums();
 	}
 
 	override function openSubState(SubState:FlxSubState)
@@ -3410,7 +3552,6 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		super.update(elapsed);
 
 		setOnScripts('curDecStep', curDecStep);
 		setOnScripts('curDecBeat', curDecBeat);
@@ -3735,7 +3876,6 @@ class PlayState extends MusicBeatState
 				});
 			}
 		}
-		checkEventNote();
 
 		#if debug
 		if(!endingSong && !startingSong) {
@@ -3753,6 +3893,13 @@ class PlayState extends MusicBeatState
 		setOnScripts('cameraX', camFollowPos.x);
 		setOnScripts('cameraY', camFollowPos.y);
 		setOnScripts('botPlay', cpuControlled);
+
+		
+		super.update(elapsed);
+		checkEventNote();
+		modManager.update(elapsed, curDecBeat, curDecStep);
+		updateVisualPosition();
+
 		callOnScripts('onUpdatePost', [elapsed]);
 	}
 
@@ -6055,6 +6202,24 @@ class PlayState extends MusicBeatState
 		return null;
 	}
 	#end
+
+	private var svIndex:Int =0;
+	private inline function updateVisualPosition() {
+		var event:SpeedEvent = null;
+
+		for (i in svIndex+1...speedChanges.length) {
+			var nextEvent = speedChanges[i];
+			if (nextEvent.startTime > Conductor.songPosition)
+				break;
+
+			svIndex = i;
+			event = nextEvent;
+		}
+		event ??= speedChanges[svIndex];
+
+		Conductor.visualPosition = getTimeFromSV(Conductor.songPosition, event);
+		FlxG.watch.addQuick("visualPos", Conductor.visualPosition);
+	}
 
 	var curLight:Int = -1;
 	var curLightEvent:Int = -1;

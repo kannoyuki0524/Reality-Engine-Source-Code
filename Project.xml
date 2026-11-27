@@ -45,6 +45,7 @@
 	
 	<!-- PSYCH ENGINE CUSTOMIZATION -->
 	<define name="MULTITHREADED_LOADING"/>
+	<define name="EASED_SVs"/>
 	<define name="MOBILE_CONTROL_ALLOWED" if="mobile"/>
 	<define name="DISCORD_ALLOWED" unless="mobile"/>
 	<define name="MODCHART_ALLOWED"/>

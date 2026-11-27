@@ -1,4 +1,4 @@
-package funkin.objects.playfields;
+package funkin.playfields;
 
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxSort;
@@ -6,11 +6,9 @@ import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import lime.app.Event;
 import funkin.modchart.ModManager;
-import funkin.data.JudgmentManager;
-import funkin.objects.notes.*;
-import funkin.states.PlayState;
-import funkin.states.PlayState.instance as game;
-import funkin.Conductor.curDecBeat;
+import PlayState;
+import PlayState.instance as game;
+import Conductor.curDecBeat;
 
 using StringTools;
 
@@ -311,7 +309,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 			strum.alpha = 0;
 			insert(0, strum);
 			strum.x = getBaseX(i);
-			strum.y = 50;
+			strum.y = strum.downScroll ? FlxG.height - 150 : 50;
 			strum.handleRendering = false; // NoteField handles rendering
 			strum.cameras = cameras;
 			strumNotes.push(strum);

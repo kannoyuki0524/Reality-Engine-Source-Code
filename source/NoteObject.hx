@@ -27,6 +27,8 @@ class NoteObject extends FunkinSprite {
 	public var objType:ObjectType;
 	public var zIndex:Float = 0;
 
+	public var modX:Float = 0;
+	public var modY:Float = 0;
 	public var offsetX:Float = 0;
 	public var offsetY:Float = 0;
 

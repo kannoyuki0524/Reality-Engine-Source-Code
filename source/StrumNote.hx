@@ -59,6 +59,7 @@ class StrumNote extends FlxSprite
 		this.noteData = leData;
 		super(STRUM);
 		field = playField;
+
 		setPosition(x, y);
 		var skin:String = 'NOTE_assets';
 		if(PlayState.SONG.arrowSkin != null && PlayState.SONG.arrowSkin.length > 1) skin = PlayState.SONG.arrowSkin;
