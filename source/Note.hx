@@ -103,7 +103,8 @@ class Note extends NoteObject
 	@:noCompletion function get_canBeHit()
 		return PlayState.instance.judgeManager.judgeNote(this, Conductor.songPosition) != null;
 
-	public var tooLate:Bool = false;
+	public var tooLate:Bool = false;	
+	public static var SUSTAIN_SIZE:Int = 44;
 	public var wasGoodHit:Bool = false;
 	public var ignoreNote:Bool = false;
 	public var hitByOpponent:Bool = false;
@@ -299,8 +300,8 @@ class Note extends NoteObject
 
 		if (isSustainNote && prevNote != null)
 		{
-			//alpha = 0.6;
-			//multAlpha = 0.6;
+			alpha = 0.6;
+			multAlpha = 0.6;
 			hitsoundDisabled = true;
 			if(downscroll) flipY = true;
 
@@ -320,22 +321,15 @@ class Note extends NoteObject
 			{
 				prevNote.animation.play(colArray[prevNote.noteData % NOTE_AMOUNT] + 'hold');
 
-				var bpmChange = Conductor.getBPMFromSeconds(prevNote.strumTime / 1000);
-				var baseSustainScale:Float = bpmChange.stepCrochet / 100;
-				var songSpeed:Float = 1.0;
-
+				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.05;
 				if(PlayState.instance != null)
 				{
-					songSpeed = PlayState.instance.songSpeed;
+					prevNote.scale.y *= PlayState.instance.songSpeed;
 				}
-
-				var gapCorrection:Float = calculateGapCorrection(songSpeed, isPixelNote);
-
-				prevNote.scale.y *= baseSustainScale * gapCorrection * songSpeed;
 
 				if(isPixelNote) {
 					prevNote.scale.y *= 1.19;
-					prevNote.scale.y *= (6 / height);
+					prevNote.scale.y *= (6 / height); //Auto adjust note size
 				}
 				prevNote.updateHitbox();
 
@@ -420,7 +414,7 @@ class Note extends NoteObject
 		}
 		updateHitbox();
 
-
+		
 		if(inEditor) {
 			setGraphicSize(ChartingState.GRID_SIZE, ChartingState.GRID_SIZE);
 			updateHitbox();
@@ -567,49 +561,24 @@ class Note extends NoteObject
 			x = strumX + offsetX + Math.cos(angleDir) * distance;
 		
 		if(copyAlpha)
-			alpha = strumAlpha;
+			alpha = strumAlpha * multAlpha;
 
 		if(copyY)
 		{
 			y = strumY + offsetY + correctionOffset + Math.sin(angleDir) * distance;
-
-			if(isSustainNote)
-			{
-				var playfieldScale:Float = 1.0;
-				if (ClientPrefs.vsliceHUD && targetStrum != null && targetStrum.player == 1) {
-					final amplification:Float = (FlxG.width / FlxG.height) / (FlxG.initialWidth / FlxG.initialHeight);
-					playfieldScale = ((FlxG.height / FlxG.width) * 1.95) * amplification;
-				}
-				var sustainOffset:Float = calculateSustainOffset(songSpeed, bpm) * playfieldScale;
-
+			if (isSustainNote){
+				if (ClientPrefs.vsliceHUD) y += 30;
+				
 				if(myStrum.downScroll)
-				{
-					if (animation.curAnim.name.endsWith('end')) {
-						if(isPixelNote) {
-							y += 8 + (6 - originalHeightForCalcs) * PlayState.daPixelZoom;
-							y += sustainOffset;
-						} else {
-							y += height / 2 + 1;
-							y += sustainOffset * 0.51;
-						}
-					} else {
-						y += sustainOffset;
+					{
+						
+					if(PlayState.isPixelStage)
+					{
+						y -= PlayState.daPixelZoom * 9.5;
+					}
+						y -= (frameHeight * scale.y) - (Note.swagWidth / 2);
 					}
 				}
-				else
-				{
-					if (animation.curAnim.name.endsWith('end')) {
-						if(isPixelNote) {
-							y -= 8 + (6 - originalHeightForCalcs) * PlayState.daPixelZoom;
-						} else {
-							y -= height / 2 + 1;
-							y -= sustainOffset;
-						}
-					} else {
-						y -= sustainOffset;
-					}
-				}
-			}
 		}
 	}
 	override function draw() {
