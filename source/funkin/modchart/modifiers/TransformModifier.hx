@@ -1,5 +1,7 @@
 package funkin.modchart.modifiers;
-
+import flixel.FlxSprite;
+import math.*;
+import funkin.playfields.*;
 class TransformModifier extends NoteModifier { // this'll be transformX in ModManager
 	override function getName()
 		return 'transformX';

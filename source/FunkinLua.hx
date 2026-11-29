@@ -796,6 +796,47 @@ class FunkinLua extends FunkinScript {
 			}
 			Lua.pushnil(lua);
 		});*/
+
+		
+		//// mod manager
+		Lua_helper.add_callback(lua, "setPercent", function(modName:String, val:Float, player:Int = -1)
+			PlayState.instance.modManager.setPercent(modName, val, player)
+		);
+
+		Lua_helper.add_callback(lua, "addBlankMod", function(modName:String, defaultVal:Float = 0, player:Int = -1) {
+			PlayState.instance.modManager.registerBlankMod(modName, defaultVal, player);
+		});
+
+		Lua_helper.add_callback(lua, "setValue", function(modName:String, val:Float, player:Int = -1)
+			PlayState.instance.modManager.setValue(modName, val, player)
+		);
+
+		Lua_helper.add_callback(lua, "getPercent", function(modName:String, player:Int)
+			return PlayState.instance.modManager.getPercent(modName, player)
+		);
+
+		Lua_helper.add_callback(lua, "getValue", function(modName:String, player:Int)
+			return PlayState.instance.modManager.getValue(modName, player)
+		);
+		
+		Lua_helper.add_callback(lua, "queueSet", function(step:Float, modName:String, target:Float, player:Int = -1)
+			PlayState.instance.modManager.queueSet(step, modName, target, player)
+		);
+
+		Lua_helper.add_callback(lua, "queueSetP", function(step:Float, modName:String, perc:Float, player:Int = -1)
+			PlayState.instance.modManager.queueSetP(step, modName, perc, player)
+		);
+		
+		Lua_helper.add_callback(lua, "queueEase",
+			function(step:Float, endStep:Float, modName:String, percent:Float, style:String = 'linear', player:Int = -1, ?startVal:Float)
+				PlayState.instance.modManager.queueEase(step, endStep, modName, percent, style, player, startVal)
+		);
+
+		Lua_helper.add_callback(lua, "queueEaseP",
+			function(step:Float, endStep:Float, modName:String, percent:Float, style:String = 'linear', player:Int = -1, ?startVal:Float)
+				PlayState.instance.modManager.queueEaseP(step, endStep, modName, percent, style, player, startVal)
+		);
+
 		Lua_helper.add_callback(lua, "isRunning", function(luaFile:String){
 			var cervix = luaFile + ".lua";
 			if(luaFile.endsWith(".lua"))cervix=luaFile;
@@ -1123,6 +1164,13 @@ class FunkinLua extends FunkinScript {
 			}
 			Reflect.getProperty(getInstance(), obj).remove(Reflect.getProperty(getInstance(), obj)[index]);
 		});
+		Lua_helper.add_callback(lua, "removeNote", function(index:Int) {
+			var note = PlayState.instance.notes.members[index];
+			if (note != null){
+			for (field in PlayState.instance.playfields)
+				field.removeNote(note);
+			}
+		});
 
 		Lua_helper.add_callback(lua, "getPropertyFromClass", function(classVar:String, variable:String) {
 			@:privateAccess
@@ -1185,7 +1233,7 @@ class FunkinLua extends FunkinScript {
 		Lua_helper.add_callback(lua, "doTweenX", function(tag:String, vars:String, value:Dynamic, duration:Float, ease:String) {
 			var penisExam:Dynamic = tweenShit(tag, vars);
 			if(penisExam != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {x: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {x: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1198,7 +1246,7 @@ class FunkinLua extends FunkinScript {
 		Lua_helper.add_callback(lua, "doTweenY", function(tag:String, vars:String, value:Dynamic, duration:Float, ease:String) {
 			var penisExam:Dynamic = tweenShit(tag, vars);
 			if(penisExam != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {y: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {y: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1211,7 +1259,7 @@ class FunkinLua extends FunkinScript {
 		Lua_helper.add_callback(lua, "doTweenAngle", function(tag:String, vars:String, value:Dynamic, duration:Float, ease:String) {
 			var penisExam:Dynamic = tweenShit(tag, vars);
 			if(penisExam != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {angle: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {angle: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1224,7 +1272,7 @@ class FunkinLua extends FunkinScript {
 		Lua_helper.add_callback(lua, "doTweenAlpha", function(tag:String, vars:String, value:Dynamic, duration:Float, ease:String) {
 			var penisExam:Dynamic = tweenShit(tag, vars);
 			if(penisExam != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {alpha: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {alpha: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1237,7 +1285,7 @@ class FunkinLua extends FunkinScript {
 		Lua_helper.add_callback(lua, "doTweenZoom", function(tag:String, vars:String, value:Dynamic, duration:Float, ease:String) {
 			var penisExam:Dynamic = tweenShit(tag, vars);
 			if(penisExam != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {zoom: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(penisExam, {zoom: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1255,7 +1303,7 @@ class FunkinLua extends FunkinScript {
 
 				var curColor:FlxColor = penisExam.color;
 				curColor.alphaFloat = penisExam.alpha;
-				PlayState.instance.modchartTweens.set(tag, FlxTween.color(penisExam, duration, curColor, color, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.color(penisExam, duration, curColor, color, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.modchartTweens.remove(tag);
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
@@ -1273,8 +1321,9 @@ class FunkinLua extends FunkinScript {
 			var testicle:StrumNote = PlayState.instance.strumLineNotes.members[note % PlayState.instance.strumLineNotes.length];
 
 			if(testicle != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {x: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {x: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
+						
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
 					}
@@ -1287,7 +1336,7 @@ class FunkinLua extends FunkinScript {
 			var testicle:StrumNote = PlayState.instance.strumLineNotes.members[note % PlayState.instance.strumLineNotes.length];
 
 			if(testicle != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {y: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {y: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1301,7 +1350,7 @@ class FunkinLua extends FunkinScript {
 			var testicle:StrumNote = PlayState.instance.strumLineNotes.members[note % PlayState.instance.strumLineNotes.length];
 
 			if(testicle != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {angle: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {angle: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1315,7 +1364,7 @@ class FunkinLua extends FunkinScript {
 			var testicle:StrumNote = PlayState.instance.strumLineNotes.members[note % PlayState.instance.strumLineNotes.length];
 
 			if(testicle != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {direction: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {direction: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1361,7 +1410,7 @@ class FunkinLua extends FunkinScript {
 			var testicle:StrumNote = PlayState.instance.strumLineNotes.members[note % PlayState.instance.strumLineNotes.length];
 
 			if(testicle != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {angle: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {angle: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -1375,7 +1424,7 @@ class FunkinLua extends FunkinScript {
 			var testicle:StrumNote = PlayState.instance.strumLineNotes.members[note % PlayState.instance.strumLineNotes.length];
 
 			if(testicle != null) {
-				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {alpha: value}, duration, {ease: getFlxEaseByString(ease),
+				PlayState.instance.modchartTweens.set(tag, FlxTween.tween(testicle, {alpha: value}, duration, {ease: getEaseFromString(ease),
 					onComplete: function(twn:FlxTween) {
 						PlayState.instance.callOnScripts('onTweenCompleted', [tag]);
 						PlayState.instance.modchartTweens.remove(tag);
@@ -3180,7 +3229,7 @@ class FunkinLua extends FunkinScript {
 	}
 
 	//Better optimized than using some getProperty shit or idk
-	function getFlxEaseByString(?ease:String = '') {
+	public static function getEaseFromString(?ease:String = '') {
 		switch(ease.toLowerCase().trim()) {
 			case 'backin': return FlxEase.backIn;
 			case 'backinout': return FlxEase.backInOut;
@@ -3469,7 +3518,7 @@ class FunkinLua extends FunkinScript {
 	}
 }
 
-class ModchartSprite extends FunkinSprite
+class ModchartSprite extends NoteObject
 {
 	public var wasAdded:Bool = false;
 	public var applyColor:Bool = false;
@@ -3478,11 +3527,11 @@ class ModchartSprite extends FunkinSprite
 	public var modchartOffsetY:Float = 0;
 	//public var animOffsets:Map<String, Array<Float>> = new Map<String, Array<Float>>();
 	//public var isInFront:Bool = false;
-	public var noteData:Int = 0;
 	public var player:Int = 0;
 	public function new(?x:Float = 0, ?y:Float = 0)
 	{
-		super(x, y);
+		super(UNKNOWN);
+		setPosition(x, y);
 		antialiasing = ClientPrefs.globalAntialiasing;
 	}
 }

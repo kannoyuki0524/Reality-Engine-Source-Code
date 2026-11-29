@@ -3,7 +3,7 @@ package;
 
 import flixel.sound.FlxSound;
 import Song.SwagSong;
-
+import Section.SwagSection;
 
 typedef BPMChangeEvent =
 {
@@ -15,6 +15,9 @@ typedef BPMChangeEvent =
 
 class Conductor
 {
+	//public static var safeFrames:Int = 10;
+	public static var safeZoneOffset:Float = (ClientPrefs.safeFrames / 60) * 1000; // is calculated in create(), is safeFrames in milliseconds
+
 	private inline static final _internalJackLimit:Float = 192 / 16;
 	public inline static final ROWS_PER_BEAT:Int = 48;
 	public inline static final ROWS_PER_MEASURE:Int = ROWS_PER_BEAT * 4;
@@ -40,6 +43,7 @@ class Conductor
 	public static var tracks:Array<FlxSound> = [];
 	public static var pitch:Float = 1.0;
 
+	public static var lastSongPos:Float;
 	public static var visualPosition:Float = 0;
 
 	/** Whether the song is currently playing. Use startSong and pauseSong to change this **/
@@ -188,10 +192,10 @@ class Conductor
 			totalPos += calculateStepCrochet(curBPM) * deltaSteps;
 		}
 		
-		print('new BPM map BUDDY [');
+		trace('new BPM map BUDDY [');
 		for (ev in bpmChangeMap)
-			print('\t$ev');
-		print(']');
+			trace('\t$ev');
+		trace(']');
 	}
 
 	public static function changeBPM(newBpm:Float)
@@ -269,6 +273,10 @@ class Conductor
 	public static function stepToMs(step:Float):Float {
 		var lastChange = getBPMFromStep(step);
 		return lastChange.songTime + ((step - lastChange.stepTime) * lastChange.stepCrochet);
+	}
+
+	public static function beatToSeconds(beat:Float): Float{
+		return stepToSeconds(beat * 4); 
 	}
 
 	public inline static function stepToSeconds(step:Float):Float {

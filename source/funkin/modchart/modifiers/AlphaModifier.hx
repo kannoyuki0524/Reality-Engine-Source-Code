@@ -1,5 +1,12 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import flixel.FlxG;
+import funkin.modchart.Modifier.RenderInfo;
+import funkin.playfields.*;
+import funkin.playfields.*;
+import flixel.math.*;
 class AlphaModifier extends NoteModifier 
 {
 	override function getName()

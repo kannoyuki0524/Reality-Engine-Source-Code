@@ -1,5 +1,11 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.modchart.Modifier.RenderInfo;
+import funkin.playfields.*;
+import funkin.playfields.*;
+import flixel.math.*;
 class AccelModifier extends NoteModifier
 { // this'll be boost in ModManager
 	override function getName()

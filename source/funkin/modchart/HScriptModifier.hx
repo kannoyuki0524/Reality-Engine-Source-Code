@@ -2,8 +2,8 @@ package funkin.modchart;
 // @author Riconuts
 
 
-import funkin.objects.playfields.NoteField;
-import funkin.scripts.FunkinHScript;
+import funkin.playfields.NoteField;
+import FunkinHScript;
 import funkin.modchart.Modifier;
 import math.Vector3;
 
@@ -50,18 +50,9 @@ class HScriptModifier extends Modifier
 		"LAST" => LAST
 	];
 
-	public static function fromString(modMgr:ModManager, ?parent:Modifier, scriptSource:String):HScriptModifier
-	{
-		return new HScriptModifier(
-			modMgr, 
-			parent, 
-			FunkinHScript.fromString(scriptSource, "HScriptModifier", _scriptEnums, false)
-		);
-	}
-
 	public static function fromName(modMgr:ModManager, ?parent:Modifier, scriptName:String):Null<HScriptModifier>
 	{		
-		var filePath:String = Paths.getHScriptPath('modifiers/$scriptName');
+		var filePath:String = Paths.hscript('modifiers/$scriptName');
 		if(filePath == null){
 			trace('Modifier script: $scriptName not found!');
 			return null;
@@ -70,7 +61,7 @@ class HScriptModifier extends Modifier
 		var mod = new HScriptModifier(
 			modMgr, 
 			parent, 
-			FunkinHScript.fromFile(filePath, filePath, _scriptEnums, false)
+			new FunkinHScript(filePath, filePath, _scriptEnums, false)
 		);
 		mod.name = scriptName;
 		return mod;

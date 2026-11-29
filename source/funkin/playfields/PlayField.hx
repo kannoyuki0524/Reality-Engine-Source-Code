@@ -3,13 +3,15 @@ package funkin.playfields;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxSort;
 import flixel.tweens.FlxTween;
+import flixel.FlxG;
 import flixel.tweens.FlxEase;
 import lime.app.Event;
 import funkin.modchart.ModManager;
 import PlayState;
-import PlayState.instance as game;
+import flixel.FlxBasic;
+import flixel.sound.FlxSound;
 import Conductor.curDecBeat;
-
+import Note.NoteCallback;
 using StringTools;
 
 /*
@@ -73,8 +75,6 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 	
 	/** note renderer **/
 	public var noteField:NoteField;
-	/** for deriving judgements for input reasons **/
-	public var judgeManager:JudgmentManager;
 	/** the mod manager. will be set automatically by playstate so dw bout this **/
 	public var modManager:ModManager;
 	/** used for the mod manager. can be set to a different number to give it a different set of modifiers. can be set to 0 to sync the modifiers w/ bf's, and 1 to sync w/ the opponent's **/
@@ -129,8 +129,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 
 	public function new(?keyCount:Int){
 		super();
-		this.modManager = game?.modManager;
-		this.judgeManager = game?.judgeManager;
+		this.modManager = PlayState.instance?.modManager;
 		this.keyCount = keyCount ?? PlayState.keyCount;
 
 		grpNoteSplashes = new FlxTypedGroup<NoteSplash>();
@@ -166,6 +165,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 		if (noteQueue[note.noteData] != null) {
 			noteQueue[note.noteData].remove(note);
 			noteQueue[note.noteData].sort(sortNotesAscend);
+			
 		}
 	}
 
@@ -235,6 +235,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 
 		}
 
+		note.targetStrum = strumNotes[note.noteData];
 		noteSpawned.dispatch(note, this);
 		spawnedNotes.push(note);
 		note.handleRendering = false;
@@ -271,7 +272,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 
 		hitTime ??= Conductor.getAccPosition();
 
-		var noteList = getTapNotes(column, (note:Note) -> !note.tooLate);
+		var noteList = getTapNotes(column, (note:Note) -> !note.tooLate && note.canBeHit);
 		noteList.sort(sortNotesDescend); // so lowPriority actually works (even though i hate it lol!)
 
 		var recentHold:Null<Note> = null;
@@ -285,7 +286,8 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 			else{
 				if (note.wasGoodHit)
 					continue;
-				var judge:Judgment = Conductor.judgeNote(note, hitTime);
+				var noteDiff:Float = hitTime - note.strumTime;
+				var judge = Conductor.judgeNote(note, Math.abs(noteDiff));
 				if (judge != null){
 					note.hitResult.fromTimes(judge, note.strumTime, hitTime);
 					if (note.hitCallback == null)
@@ -310,10 +312,13 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 			insert(0, strum);
 			strum.x = getBaseX(i);
 			strum.y = strum.downScroll ? FlxG.height - 150 : 50;
+			strum.localX = strum.x;
+			strum.localY = strum.y;
 			strum.handleRendering = false; // NoteField handles rendering
 			strum.cameras = cameras;
 			strumNotes.push(strum);
 			strum.postAddedToGroup();
+
 		}
 	}
 
@@ -329,8 +334,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 				strum.alpha = 1;
 		}else {	
 			for (column => strum in strumNotes) {
-				FlxTween.tween(strum, {offsetY: strum.offsetY, alpha: 1}, 1, {ease: FlxEase.circOut, startDelay: ((0.5 * 4) / keyCount) + Conductor.beatLength * ((column * 4) / keyCount)});
-				strum.offsetY -= strum.downScroll ? -10 : 10;
+				FlxTween.tween(strum, {alpha: 1}, 1, {ease: FlxEase.circOut, startDelay: ((0.5 * 4) / keyCount) + Conductor.beatLength * ((column * 4) / keyCount)});
 				strum.alpha = 0;
 			}
 		}
@@ -353,9 +357,9 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 			brt = note.noteSplashBrt;
 		}else{
 			skin = splashSkin;
-			hue = ClientPrefs.arrowHSV[data][0] / 360;
-			sat = ClientPrefs.arrowHSV[data][1] / 100;
-			brt = ClientPrefs.arrowHSV[data][2] / 100;
+			hue = ClientPrefs.arrowHSV[note.noteData][0] / 360;
+			sat = ClientPrefs.arrowHSV[note.noteData][1] / 100;
+			brt = ClientPrefs.arrowHSV[note.noteData][2] / 100;
 			
 			/*var hsb = ClientPrefs.arrowHSV[note.noteData % 4]; 
 			hue = hsb[0] / 360;
@@ -376,8 +380,6 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 		noteField.modNumber = modNumber;
 		noteField.cameras = cameras;
 
-		for (char in characters)
-			char.controlled = isPlayer;
 		
 		// note spawning
 		for (column => queue in noteQueue) {
@@ -445,12 +447,12 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 
 						if(isHeld && !daNote.isRoll){
 							if(daNote.unhitTail.length > 0)
-								if (receptor.animation.finished || receptor.animation.name != "confirm") 
-									receptor.playAnim("confirm", true, daNote);
+								if (daNote.playConfirmAnim && (receptor.animation.finished || receptor.animation.name != "confirm")) 
+									receptor.playAnim("confirm", true);
 							
 							daNote.tripProgress = 1.0;
 						}else
-							daNote.tripProgress -= elapsed / (daNote.maxReleaseTime * judgeManager.judgeTimescale);
+							daNote.tripProgress -= elapsed / (daNote.maxReleaseTime);
 
 						if(daNote.isRoll && autoPlayed && daNote.tripProgress <= 0.5)
 							holdPressCallback(daNote, this); // would set tripProgress back to 1 but idk maybe the roll script wants to do its own shit
@@ -473,10 +475,10 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 							for (tail in daNote.unhitTail)
 							{
 								if ((tail.strumTime - 25) <= Conductor.songPosition && !tail.wasGoodHit && !tail.tooLate){
-									if (note.hitCallback == null)
+									if (daNote.hitCallback == null)
 									noteHitCallback(tail, this);
 									else
-									note.hitCallback(tail, this);
+									daNote.hitCallback(tail, this);
 								}
 							}
 
@@ -500,11 +502,12 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 			else
 			{
 
-				if (daNote.tooLate && daNote.active && !daNote.causedMiss && !daNote.isSustainNote)
+				if (!daNote.causedMiss && daNote.tooLate && daNote.active && !daNote.isSustainNote)
 				{
-					daNote.causedMiss = true;
-					if (!daNote.ignoreNote && (daNote.tooLate || !daNote.wasGoodHit))
+					if (!daNote.ignoreNote && (daNote.tooLate || !daNote.wasGoodHit)){
+						daNote.causedMiss = true;
 						noteMissed.dispatch(daNote, this);
+					}
 				} 
 
 				if((
@@ -512,7 +515,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 					daNote.isSustainNote && daNote.strumTime - Conductor.songPosition < -350 ||
 					!daNote.isSustainNote
 					&& (daNote.sustainLength == 0 || daNote.tooLate)
-					&& daNote.strumTime - Conductor.songPosition < -(200 + judgeManager.getWindow(TIER1) + daNote.sustainLength)) && (daNote.tooLate || daNote.wasGoodHit))
+					&& daNote.strumTime - Conductor.songPosition < -(200 + Rating.getBestJudgement().hitWindow + daNote.sustainLength)) && (daNote.tooLate || daNote.wasGoodHit))
 				{
 					daNote.garbage = true;
 					garbage.push(daNote);
@@ -531,19 +534,16 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 					var hitTime:Float = Conductor.songPosition;
 					var hitDiff = Conductor.songPosition - daNote.strumTime;
 					if (isPlayer && (hitDiff + ClientPrefs.ratingOffset) >= (-5 * (Wife3.timeScale>1 ? 1 : Wife3.timeScale)) || hitDiff >= 0){
-						note.hitResult.set(
+						daNote.hitResult.set(
 							Rating.getBestJudgement(),
 							(hitDiff > -5) ? -5 : hitDiff,
 							hitTime,
 							true
 						);
-
-						if (noteHitCallback!=null) {
 							if (daNote.hitCallback == null)
 							noteHitCallback(daNote, this);
 							else
 							daNote.hitCallback(daNote, this);
-						}
 					}
 					
 				}
@@ -551,19 +551,25 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 		}else{
 			for(column in 0...keyCount){
 				if (keysPressed[column]){
-					var noteList = getTapNotesWithEnd(column, Conductor.songPosition + ClientPrefs.hitWindow, (note:Note) -> !note.isSustainNote, false);
+					var noteList = getTapNotesWithEnd(column, Conductor.songPosition + 180, (note:Note) -> !note.isSustainNote, false);
 					
 					noteList.sort(sortNotesDescend);
 					
 					while (noteList.length > 0)
 					{
 						var note:Note = noteList.pop();
-						var judge = Conductor.judgeNote(note, Conductor.songPosition);
+						var noteDiff:Float = Conductor.songPosition - note.strumTime;
+						var judge = Conductor.judgeNote(note, Math.abs(noteDiff));
 						if (judge != null)
 						{
 							note.hitResult.judgment = judge;
-							note.hitResult.hitDiff = Conductor.songPosition - note.strumTime;
+							note.hitResult.hitDiff = noteDiff;
+							
+							if (note.hitCallback == null)
 							noteHitCallback(note, this);
+							else
+							note.hitCallback(note, this);
+							
 						}
 						
 					}
@@ -669,7 +675,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 		{
 			if (column.length >= 2)
 			{
-				for (nIdx in 1...noteData.length)
+				for (nIdx in 1...column.length)
 				{
 					var last = column[nIdx - 1];
 					var current = column[nIdx];
@@ -793,7 +799,6 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 			baseXPositions.resize(cnt);
 		}
 
-		NoteAnimations.remap4KArray(cnt, defaultSingAnimations, singAnimations); 
 
 		return keyCount = cnt;
 	}
@@ -830,4 +835,63 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 	}
 
 	#end
+}
+// Etterna
+class Wife3
+{
+	public static var judgeScales:Map<String, Float> = [
+		"J1" => 1.50,
+		"J2" => 1.33,
+		"J3" => 1.16,
+		"J4" => 1.0,
+		"J5" => 0.84,
+		"J6" => 0.66,
+		"J7" => 0.5,
+		"J8" => 0.33,
+		"JUSTICE" => 0.2
+	];
+	
+	public static inline final version:Float = 1; // increment this if any values for scoring changes
+
+	public static final missWeight:Float = -5.5;
+	public static final mineWeight:Float = -7;
+	public static final holdDropWeight:Float = -4.5;
+	
+	static inline final a1 = 0.254829592;
+	static inline final a2 = -0.284496736;
+	static inline final a3 = 1.421413741;
+	static inline final a4 = -1.453152027;
+	static inline final a5 = 1.061405429;
+	static inline final p = 0.3275911;
+
+	public static function werwerwerwerf(x:Float):Float
+	{
+		var neg = x < 0;
+		x = Math.abs(x);
+		var t = 1 / (1+p*x);
+		var y = 1 - (((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);
+		return neg ? -y : y;
+	}
+
+	public static var timeScale:Float = 1;
+	public static function getAcc(noteDiff:Float, ?ts:Float):Float { // https://github.com/etternagame/etterna/blob/0a7bd768cffd6f39a3d84d76964097e43011ce33/src/RageUtil/Utils/RageUtil.h
+		if(ts==null)ts=timeScale;
+		if(ts>1)ts=1;
+		var jPow:Float = 0.75;
+		var maxPoints:Float = 2.0;
+		var ridic:Float = 5 * ts;
+		var shit_weight:Float = 200;
+		var absDiff = Math.abs(noteDiff);
+		var zero:Float = 65 * Math.pow(ts, jPow);
+		var dev:Float = 22.7 * Math.pow(ts, jPow);
+
+		if(absDiff<=ridic){
+			return maxPoints;
+		}else if(absDiff<=zero){
+			return maxPoints*werwerwerwerf((zero-absDiff)/dev);
+		}else if(absDiff<=shit_weight){
+			return (absDiff-zero)*missWeight/(shit_weight-zero);
+		}
+		return missWeight;
+	}
 }

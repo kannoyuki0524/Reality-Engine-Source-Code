@@ -14,7 +14,7 @@ import openfl.display.ShaderParameter;
 import openfl.display.TriangleCulling;
 import openfl.geom.ColorTransform;
 
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 
 typedef DrawData<T> = #if (flash || openfl >= "4.0.0") openfl.Vector<T> #else Array<T> #end;
 
@@ -84,9 +84,9 @@ class FlxDrawTrianglesItem extends FlxDrawBaseItem<FlxDrawTrianglesItem>
 			shader.colorOffset.value = colorOffsets;
 		}
 
-		if (shader is NoteColorSwapShader)
+		if (shader is ColorSwapShader)
 		{
-			var swapShader:NoteColorSwapShader = cast shader;
+			var swapShader:ColorSwapShader = cast shader;
 			swapShader.hsvShift.value = hsvShifts;
 			swapShader.daAlpha.value = daAlphas;
 			swapShader.flash.value = flashes;
@@ -175,7 +175,7 @@ class FlxDrawTrianglesItem extends FlxDrawBaseItem<FlxDrawTrianglesItem>
 	}
 
 	public function addTrianglesColorArray(vertices:DrawData<Float>, indices:DrawData<Int>, uvtData:DrawData<Float>, ?colors:DrawData<Int>,
-			?position:FlxPoint, ?cameraBounds:FlxRect #if !flash, ?transforms:Array<ColorTransform>, ?colorSwap:NoteColorSwap #end):Void
+			?position:FlxPoint, ?cameraBounds:FlxRect #if !flash, ?transforms:Array<ColorTransform>, ?colorSwap:ColorSwap #end):Void
 	{
 		if (position == null)
 			position = point.set();
@@ -298,7 +298,7 @@ class FlxDrawTrianglesItem extends FlxDrawBaseItem<FlxDrawTrianglesItem>
     
 
 	public function addTriangles(vertices:DrawData<Float>, indices:DrawData<Int>, uvtData:DrawData<Float>, ?colors:DrawData<Int>, ?position:FlxPoint,
-			?cameraBounds:FlxRect #if !flash , ?transform:ColorTransform, ?colorSwap:NoteColorSwap #end):Void
+			?cameraBounds:FlxRect #if !flash , ?transform:ColorTransform, ?colorSwap:ColorSwap #end):Void
 	{
 		if (position == null)
 			position = point.set();
@@ -474,7 +474,7 @@ class FlxDrawTrianglesItem extends FlxDrawBaseItem<FlxDrawTrianglesItem>
 		return bounds;
 	}
 
-	override public function addQuad(frame:FlxFrame, matrix:FlxMatrix, ?transform:ColorTransform, ?colorSwap:NoteColorSwap):Void
+	override public function addQuad(frame:FlxFrame, matrix:FlxMatrix, ?transform:ColorTransform, ?colorSwap:ColorSwap):Void
 	{
 		var prevVerticesPos:Int = verticesPosition;
 		var prevIndicesPos:Int = indicesPosition;

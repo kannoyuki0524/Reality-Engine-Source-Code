@@ -1,5 +1,8 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.playfields.*;
 class SwapModifier extends NoteModifier
 {
 	override function getName()

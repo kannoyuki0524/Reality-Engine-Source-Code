@@ -271,7 +271,7 @@ class EditorPlayState extends MusicBeatSubstate
 						else
 							oldNote = null;
 
-						var swagNote:Note = new Note(daStrumTime, daNoteData, oldNote);
+						var swagNote:Note = new Note(daStrumTime, daNoteData, oldNote, false, false, false, daNoteField, true);
 						swagNote.mustPress = gottaHitNote;
 						swagNote.fieldIndex = daNoteField;
 						swagNote.autoFollow = true;
@@ -300,7 +300,7 @@ class EditorPlayState extends MusicBeatSubstate
 							{
 								oldNote = unspawnNotes[Std.int(unspawnNotes.length - 1)];
 
-								var sustainNote:Note = new Note(daStrumTime + (Conductor.stepCrochet * susNote) + (Conductor.stepCrochet / FlxMath.roundDecimal(PlayState.SONG.speed, 2)), daNoteData, oldNote, true);
+								var sustainNote:Note = new Note(daStrumTime + (Conductor.stepCrochet * susNote) + (Conductor.stepCrochet / FlxMath.roundDecimal(PlayState.SONG.speed, 2)), daNoteData, oldNote, true, false, false, daNoteField, true);
 								sustainNote.mustPress = gottaHitNote;
 								sustainNote.noteType = swagNote.noteType;
 								sustainNote.fieldIndex = daNoteField;
@@ -352,7 +352,7 @@ class EditorPlayState extends MusicBeatSubstate
 		generatedMusic = true;
 	}
 
-	function defaultNoteHit(note:Note):Void{
+	function defaultNoteHit(note:Note, field):Void{
 		var time:Float = 0.15;
 		if(note.isSustainNote && !note.animation.curAnim.name.endsWith('end')) {
 			time += 0.15;
@@ -432,10 +432,10 @@ class EditorPlayState extends MusicBeatSubstate
 			{
 				if (daNote != null && !daNote.pressAble && daNote.wasGoodHit && !daNote.hitByOpponent && !daNote.ignoreNote)
 						{
-							daNote.hitCallback(daNote);
+							daNote.hitCallback(daNote, null);
 						}
-
-				/*if (daNote.y > FlxG.height)
+						/*
+				if (daNote.y > FlxG.height)
 				{
 					daNote.active = false;
 					daNote.visible = false;
@@ -444,8 +444,8 @@ class EditorPlayState extends MusicBeatSubstate
 				{
 					daNote.visible = true;
 					daNote.active = true;
-				}*/
-
+				}
+*/
 				// i am so fucking sorry for this if condition
 				if (Conductor.songPosition > noteKillOffset + daNote.strumTime)
 					{
@@ -465,7 +465,6 @@ class EditorPlayState extends MusicBeatSubstate
 			{
 				notes.forEachAlive(function(daNote:Note)
 				{
-					daNote.canBeHit = false;
 					daNote.wasGoodHit = false;
 				});
 			}
@@ -558,7 +557,7 @@ class EditorPlayState extends MusicBeatSubstate
 
 						// eee jack detection before was not super good
 						if (!notesStopped) {
-							epicNote.hitCallback(epicNote);
+							epicNote.hitCallback(epicNote, null);
 							pressNotes.push(epicNote);
 						}
 
@@ -657,7 +656,7 @@ class EditorPlayState extends MusicBeatSubstate
 				// hold note functions
 				if (daNote.isSustainNote && controlHoldArray[daNote.noteData] && daNote.canBeHit 
 				&& daNote.pressAble && !daNote.tooLate && !daNote.wasGoodHit) {
-					daNote.hitCallback(daNote);
+					daNote.hitCallback(daNote, null);
 				}
 			});
 		}
@@ -678,7 +677,7 @@ class EditorPlayState extends MusicBeatSubstate
 	}
 
 	var combo:Int = 0;
-	function goodNoteHit(note:Note):Void
+	function goodNoteHit(note:Note, field):Void
 	{
 		if (!note.wasGoodHit)
 		{
@@ -954,7 +953,7 @@ class EditorPlayState extends MusicBeatSubstate
 
 			strumTarget.add(babyArrow);
 			strumLineNotes.add(babyArrow);
-			babyArrow.postAddedToGroup();
+			babyArrow.pATGOG();
 		}
 		strumTargets.push(strumTarget);
 	}

@@ -8,6 +8,7 @@ package funkin.playfields;
 			var glowB = modManager.getValue("flashB", modNumber);
  */
 
+import flixel.FlxG;
 import flixel.util.FlxDestroyUtil;
 import flixel.math.FlxPoint;
 import openfl.geom.ColorTransform;
@@ -15,6 +16,26 @@ import flixel.util.FlxColor;
 import funkin.playfields.NoteField;
 import funkin.playfields.FieldBase;
 import flixel.util.FlxSort;
+import flixel.FlxBasic;
+import flixel.FlxCamera;
+import funkin.modchart.*;
+import funkin.modchart.Modifier;
+
+import Math.sin;
+import Math.cos;
+import Math.tan;
+
+import math.Vector3;
+import math.VectorHelpers;
+import math.CoolMath;
+
+import flixel.FlxSprite;
+import flixel.math.FlxAngle;
+import flixel.math.FlxPoint;
+import flixel.math.FlxMath;
+import flixel.math.FlxMath.lerp;
+
+import funkin.playfields.NoteField;
 @:structInit
 class FinalRenderObject extends RenderObject {
 	public var sourceField:FieldBase;
@@ -75,7 +96,7 @@ class NotefieldRenderer extends FlxBasic {
 		@:privateAccess
 		fieldTimer -= FlxG.game._elapsedMS;
 
-		if (fieldTimer <= 0 || (ClientPrefs.framerate >= FlxG.stage.frameRate)) {
+		if (fieldTimer <= 0 ) {
 			finalDrawQueue.resize(0);
 			fieldTimer = 1.0 / ClientPrefs.framerate;
 			// Get all the drawing stuff from the fields
@@ -111,7 +132,7 @@ class NotefieldRenderer extends FlxBasic {
 						uvData: object.uvData,
 						vertices: object.vertices,
 						indices: object.indices,
-						zIndex: object.zIndex + field.zIndexMod,
+						zIndex: object.zIndex + field.zIndex,
 						colorSwap: object.colorSwap,
 						objectType: object.objectType,
 						antialiasing: object.antialiasing,
@@ -141,7 +162,7 @@ class NotefieldRenderer extends FlxBasic {
 			var indices = object.indices;
 			var colorSwap = object.colorSwap;
 			var transforms:Array<ColorTransform> = []; // todo use fastvector
-			var multAlpha = object.sourceField.alpha * ClientPrefs.noteOpacity;
+			var multAlpha = object.sourceField.alpha;
 			for (n in 0...Std.int(vertices.length / 2)) {
 				var glow = glows[n];
 				var transfarm:ColorTransform = new ColorTransform();

@@ -23,7 +23,7 @@ import flixel.graphics.frames.FlxFrame;
 import animate.internal.SymbolItem;
 import flixel.system.FlxAssets.FlxGraphicAsset;
 import animate.internal.elements.Element;
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 
 import animate.internal.elements.AtlasInstance;
 import animate.internal.elements.SymbolInstance;
@@ -39,8 +39,7 @@ class FunkinSprite extends FlxAnimate
 {
 	public var extraData:Map<String, Dynamic> = [];
 	
-	public var colorSwap:NoteColorSwap;
-
+	public var colorSwap:Null<ColorSwap> = null;
 	/**
    * The filters array to be applied to the sprite.
    */
@@ -108,7 +107,7 @@ class FunkinSprite extends FlxAnimate
 	public function new(?x:Float = 0, ?y:Float = 0, ?simpleGraphic:FlxGraphicAsset, ?settings:FlxAnimateSettings)
 	{
 		super(x, y, simpleGraphic, settings);
-
+		
 		filterRenderer = new FunkinFilterRenderer(this);
 	}
 	

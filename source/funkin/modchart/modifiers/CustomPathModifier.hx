@@ -1,5 +1,11 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.modchart.Modifier.RenderInfo;
+import funkin.playfields.*;
+import funkin.playfields.*;
+import flixel.math.*;
 @:structInit
 class PathInfo {
 	public final position:Vector3;
@@ -50,11 +56,10 @@ class CustomPathModifier extends NoteModifier {
 			pathData[col] = dirPath;
 		}
 
-		if (Main.showDebugTraces) {
 			for(col in 0...totalDists.length) {
 				trace(col, totalDists[col]);
 			}
-		}
+		
 	}
 
 

@@ -25,8 +25,8 @@ class NoteObject extends FunkinSprite {
 	public var copyVerts:Bool = true;
 
 	public var objType:ObjectType;
-	public var zIndex:Float = 0;
 
+	public var modZIndex:Float = 0;
 	public var modX:Float = 0;
 	public var modY:Float = 0;
 	public var offsetX:Float = 0;
@@ -41,6 +41,8 @@ class NoteObject extends FunkinSprite {
 	public function new(objType:ObjectType = UNKNOWN) {
 		this.objType = objType;
 		super();
+		colorSwap = new ColorSwap();
+		shader = colorSwap.shader;
 	}
 
 	override function toString() {

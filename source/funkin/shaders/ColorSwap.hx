@@ -110,21 +110,21 @@ class ColorSwap
 	private function set_hue(value:Float)
 	{
 		hue = value;
-		shader.uTime.value[0] = hue;
+		shader.hsvShift.value[0] = hue;
 		return hue;
 	}
 
 	private function set_saturation(value:Float)
 	{
 		saturation = value;
-		shader.uTime.value[1] = saturation;
+		shader.hsvShift.value[1] = saturation;
 		return saturation;
 	}
 
 	private function set_brightness(value:Float)
 	{
 		brightness = value;
-		shader.uTime.value[2] = brightness;
+		shader.hsvShift.value[2] = brightness;
 		return brightness;
 	}
     
@@ -148,7 +148,7 @@ class ColorSwap
 		ray==null ? setHSB() : setHSBInt(ray[0], ray[1], ray[2]);
 	}
 
-	inline public function copyFromNoteSwap(colorSwap:NoteColorSwap) {
+	inline public function copyFromNoteSwap(colorSwap:ColorSwap) {
 		setHSB(
 			colorSwap.hue,
 			colorSwap.saturation,
@@ -200,13 +200,14 @@ class ColorSwap
 			parent.flashA = this.flashA;
 			return parent;
 		}
+		
 	public function new()
 	{
 		r = 0xFFFF0000;
 		g = 0xFF00FF00;
 		b = 0xFF0000FF;
 		mult = 1.0;
-		shader.uTime.value = [0, 0, 0];
+		shader.hsvShift.value = [0, 0, 0];
 		shader.flashColor.value = [1, 1, 1, 1];
 		shader.daAlpha.value = [1];
 		shader.flash.value = [0];
@@ -225,7 +226,7 @@ class ColorSwapShader extends FlxShader
 		uniform vec3 b;
 		uniform float mult;
 		uniform bool usePixel;
-		uniform vec3 uTime;
+		uniform vec3 hsvShift;
 		uniform float daAlpha;
 		uniform float flash;
 		uniform vec4 flashColor;
@@ -327,11 +328,11 @@ class ColorSwapShader extends FlxShader
 			);
 
 			// hue
-			swagColor[0] = swagColor[0] + uTime[0];
+			swagColor[0] = swagColor[0] + hsvShift[0];
 			// sat
-			swagColor[1] = swagColor[1] * (1.0 + uTime[1]);
+			swagColor[1] = swagColor[1] * (1.0 + hsvShift[1]);
 			// val
-			swagColor[2] = swagColor[2] * (1.0 + uTime[2]);
+			swagColor[2] = swagColor[2] * (1.0 + hsvShift[2]);
 
 			if(swagColor[1] < 0.0)
 			{
@@ -359,7 +360,7 @@ class ColorSwapShader extends FlxShader
 		uniform vec3 b;
 		uniform float mult;
 		uniform bool usePixel;
-		uniform vec3 uTime;
+		uniform vec3 hsvShift;
 		uniform float daAlpha;
 		uniform float flash;
 		uniform vec4 flashColor;
@@ -461,11 +462,11 @@ class ColorSwapShader extends FlxShader
 			);
 
 			// hue
-			swagColor[0] = swagColor[0] + uTime[0];
+			swagColor[0] = swagColor[0] + hsvShift[0];
 			// sat
-			swagColor[1] = swagColor[1] * (1.0 + uTime[1]);
+			swagColor[1] = swagColor[1] * (1.0 + hsvShift[1]);
 			// val
-			swagColor[2] = swagColor[2] * (1.0 + uTime[2]);
+			swagColor[2] = swagColor[2] * (1.0 + hsvShift[2]);
 			
 			if(swagColor[1] < 0.0)
 			{

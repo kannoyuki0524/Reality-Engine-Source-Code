@@ -7,8 +7,10 @@ import flixel.math.FlxAngle;
 import flixel.math.FlxPoint;
 import flixel.util.FlxSort;
 import flixel.util.FlxDestroyUtil;
+import flixel.FlxG;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxFrame.FlxFrameAngle;
+import flixel.FlxSprite;
 import flixel.system.FlxAssets.FlxShader;
 import math.Vector3;
 import math.VectorHelpers;
@@ -18,7 +20,6 @@ import funkin.modchart.ModManager;
 import funkin.modchart.Modifier.RenderInfo;
 import funkin.shaders.NoteColorSwap;
 import PlayState;
-import PlayState.instance as game;
 import haxe.ds.Vector as FastVector;
 import funkin.playfields.FieldBase;
 
@@ -269,7 +270,7 @@ class NoteField extends FieldBase
 		}
 
 		if ((FlxG.state is PlayState))
-			game.callOnHScripts("notefieldPreDraw", [this],
+			PlayState.instance.callOnHScripts("notefieldPreDraw", [this],
 				["drawQueue" => drawQueue, "lookupMap" => lookupMap]); // lets you do custom rendering in scripts, if needed
 		// one example would be reimplementing Die Batsards' original bullet mechanic
 		// if you need an example on how this all works just look at the tap note drawing portion
@@ -390,7 +391,7 @@ class NoteField extends FieldBase
 		
 		var strumDiff = (Conductor.songPosition - hold.strumTime);
 		var visualDiff = (Conductor.visualPosition - hold.visualTime); // TODO: get the start and end visualDiff and interpolate so that changing speeds mid-hold will look better
-		var sv = game.getSV(hold.strumTime).speed;
+		var sv = PlayState.instance.getSV(hold.strumTime).speed;
 
 
 /* 		var basePos = simpleDraw ? hold.vec3Cache : modManager.getPos(visualDiff, strumDiff, curDecBeat, hold.noteData, modNumber, hold, this,
@@ -528,7 +529,7 @@ class NoteField extends FieldBase
 			uvData: uvData,
 			vertices: vertices,
 			indices: HOLD_INDICES,
-			zIndex: zIndex + hold.zIndex,
+			zIndex: zIndex + hold.modZIndex,
 			colorSwap: hold.colorSwap,
 			objectType: hold.objType,
 			antialiasing: hold.antialiasing
@@ -762,7 +763,7 @@ class NoteField extends FieldBase
 			uvData: uvData,
 			vertices: vertices,
 			indices: NOTE_INDICES,
-			zIndex: pos.z + sprite.zIndex,
+			zIndex: pos.z + sprite.modZIndex,
 			colorSwap: sprite.colorSwap,
 			objectType: sprite.objType,
 			antialiasing: sprite.antialiasing

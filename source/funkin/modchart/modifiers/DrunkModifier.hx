@@ -1,7 +1,14 @@
 package funkin.modchart.modifiers;
 import math.CoolMath;
 using StringTools;
+import flixel.FlxG;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.modchart.Modifier.RenderInfo;
+import funkin.playfields.*;
+import funkin.playfields.*;
+import flixel.math.*;
 class DrunkModifier extends NoteModifier {
 	override function getName()return 'drunk';
 

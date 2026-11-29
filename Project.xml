@@ -117,11 +117,6 @@
 	<!-- _______________________________ Libraries ______________________________ -->
 	
 	<section if="MODCHART_ALLOWED">
-		<haxelib name="fnf-modcharting-tools" if="MC_TOOLS_ALLOWED"/>
-		<haxedef name="FM_ENGINE" value="PSYCH" unless="MC_TOOLS_ALLOWED"/>
-		<haxedef name="FM_ENGINE_VERSION" value="0.6" unless="MC_TOOLS_ALLOWED"/>
-		<haxelib name="funkin-modchart" unless="MC_TOOLS_ALLOWED"/>
-		<haxeflag name="--macro" value="modchart.backend.macros.Macro.includeFiles()" unless="MC_TOOLS_ALLOWED"/>
 	</section>
 
 	<haxelib name="hxdiscord_rpc" if="DISCORD_ALLOWED"/>
@@ -184,6 +179,7 @@
 	
 	<haxeflag name="--macro" value="include('funkin')" />
 	<haxeflag name="--macro" value="addMetadata('@:build(funkin.macro.FlxMacro.buildFlxBasic())', 'flixel.FlxBasic')" />
+	<haxeflag name="--macro" value="addMetadata('@:build(funkin.macro.FlxMacro.buildFlxSprite())', 'flixel.FlxSprite')" />
 	<!--Allow working memory greater than 1 Gig-->
 	<!--haxedef name="HXCPP_GC_BIG_BLOCKS" /-->
 	

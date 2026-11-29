@@ -10,7 +10,7 @@ import openfl.Vector;
 import openfl.display.ShaderParameter;
 import openfl.geom.ColorTransform;
 
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 
 class FlxDrawQuadsItem extends FlxDrawBaseItem<FlxDrawQuadsItem>
 {
@@ -76,7 +76,7 @@ class FlxDrawQuadsItem extends FlxDrawBaseItem<FlxDrawQuadsItem>
 		flashColors = null;
 	}
 
-	override public function addQuad(frame:FlxFrame, matrix:FlxMatrix, ?transform:ColorTransform, ?colorSwap:NoteColorSwap):Void
+	override public function addQuad(frame:FlxFrame, matrix:FlxMatrix, ?transform:ColorTransform, ?colorSwap:ColorSwap):Void
 	{
 		var rect = frame.frame;
 		rects.push(rect.x);
@@ -172,9 +172,9 @@ class FlxDrawQuadsItem extends FlxDrawBaseItem<FlxDrawQuadsItem>
 			shader.colorOffset.value = colorOffsets;
 		}
 
-		if (shader is NoteColorSwapShader)
+		if (shader is ColorSwapShader)
 		{
-			var swapShader:NoteColorSwapShader = cast shader;
+			var swapShader:ColorSwapShader = cast shader;
 			swapShader.hsvShift.value = hsvShifts;
 			swapShader.daAlpha.value = daAlphas;
 			swapShader.flash.value = flashes;

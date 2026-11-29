@@ -1,5 +1,25 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.modchart.*;
+import funkin.modchart.Modifier;
+
+import Math.sin;
+import Math.cos;
+import Math.tan;
+import flixel.FlxG;
+import math.Vector3;
+import math.VectorHelpers;
+import math.CoolMath;
+
+import flixel.FlxSprite;
+import flixel.math.FlxAngle;
+import flixel.math.FlxPoint;
+import flixel.math.FlxMath;
+import flixel.math.FlxMath.lerp;
+
+import funkin.playfields.*;
 class OpponentModifier extends NoteModifier {
 	override function getName()
 		return 'opponentSwap';

@@ -63,6 +63,7 @@ class ClientPrefs {
 	public static var badWindow:Int = 135;
 	public static var safeFrames:Float = 10;
 
+	public static var censoredMode:Bool = false;
 	public static var hapticsMode:Int = 2;
 	public static var mobilePadUIAlpha:Float = #if MOBILE_CONTROL_ALLOWED 0.7 #else 0 #end;
 	public static var mobilePadAlpha:Float = #if MOBILE_CONTROL_ALLOWED 0.3 #else 0 #end;
@@ -181,6 +182,7 @@ class ClientPrefs {
 
 
 	public static function saveSettings() {
+		//todo:把这些换成该死的reflect:skull:
 		FlxG.save.data.downScroll = downScroll;
 		FlxG.save.data.discordClient = discordClient;
 		FlxG.save.data.middleScroll = middleScroll;
@@ -190,6 +192,7 @@ class ClientPrefs {
 		FlxG.save.data.globalAntialiasing = globalAntialiasing;
 		FlxG.save.data.noteSplashes = noteSplashes;
 		FlxG.save.data.lowQuality = lowQuality;
+		FlxG.save.data.censoredMode = censoredMode;
 		FlxG.save.data.holdSubdivs = holdSubdivs;
 		FlxG.save.data.shaders = shaders;
 		FlxG.save.data.framerate = framerate;
@@ -265,6 +268,9 @@ class ClientPrefs {
 			{
 				extraParams.set(name, value);
 			}
+		}
+		if(FlxG.save.data.censoredMode != null) {
+			censoredMode = FlxG.save.data.censoredMode;
 		}
 		if(FlxG.save.data.middleScroll != null) {
 			middleScroll = FlxG.save.data.middleScroll;

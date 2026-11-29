@@ -2,7 +2,7 @@ package funkin.modchart;
 // @author Nebula_Zorua
 
 
-import funkin.objects.playfields.NoteField;
+import funkin.playfields.NoteField;
 import flixel.math.FlxPoint;
 import flixel.FlxSprite;
 import math.Vector3;
@@ -32,8 +32,8 @@ class RenderInfo {
 class Modifier {
 	public var modMgr:ModManager;
 	@:allow(modchart.ModManager)
-	var target_percents:Array<Float> = [0, 0];
-	public var percents:Array<Float> = [0, 0];
+	var target_percents:Array<Null<Float>> = [0, 0];
+	public var percents:Array<Null<Float>> = [0, 0];
 
 	public var submods:Map<String, Modifier> = [];
 	public var parent:Modifier; // for submods
@@ -69,8 +69,10 @@ class Modifier {
 		return '';
 	}
 
-	public function getValue(player:Int):Float
+	public function getValue(player:Int):Float{
+		if (percents[player] == null) percents[player] = 0;
 		return percents[player];
+	}
 
 	public function setCurrentValue(value:Float, player:Int = -1) // only set for like a frame
 	{
@@ -87,7 +89,10 @@ class Modifier {
 	}
 
 	public function getTargetValue(player:Int):Float // because most the time when you getValue you wanna get the CURRENT value, not the target
+	{
+		if (percents[player] == null) percents[player] = 0;
 		return target_percents[player];
+	}
 
 	inline public function getTargetPercent(player:Int):Float
 		return getTargetValue(player) * 100;

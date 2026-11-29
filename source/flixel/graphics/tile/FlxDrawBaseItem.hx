@@ -6,7 +6,7 @@ import flixel.graphics.frames.FlxFrame;
 import flixel.math.FlxMatrix;
 import openfl.display.BlendMode;
 import openfl.geom.ColorTransform;
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 
 /**
  * @author Zaphod
@@ -103,7 +103,7 @@ class FlxDrawBaseItem<T>
 		drawCalls++;
 	}
 
-	public function addQuad(frame:FlxFrame, matrix:FlxMatrix, ?transform:ColorTransform, ?colorSwap:NoteColorSwap):Void {}
+	public function addQuad(frame:FlxFrame, matrix:FlxMatrix, ?transform:ColorTransform, ?colorSwap:ColorSwap):Void {}
 
 	function get_numVertices():Int
 	{

@@ -1,5 +1,6 @@
 package funkin.shaders;
 
+import funkin.shaders.ColorSwap.ColorSwapShader;
 import funkin.shaders.ColorSwap;
 
 class NoteColorSwap {

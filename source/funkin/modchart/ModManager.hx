@@ -9,6 +9,7 @@ import funkin.modchart.events.*;
 import math.Vector3;
 import flixel.tweens.FlxEase;
 import flixel.math.FlxPoint;
+
 import flixel.FlxG;
 using StringTools;
 // Weird amalgamation of Schmovin' modifier system, Andromeda modifier system and my own new shit -neb
@@ -100,9 +101,7 @@ class ModManager {
 			AccelModifier,
 			PerspectiveModifier,
 			ZoomModifier,
-			SnapModifier,
 			SpiralModifier,
-			SchmovinDrunkModifier,
 			SkewModifier
 		];
 		for (mod in quickRegs)
@@ -356,7 +355,7 @@ class ModManager {
 		return getValue("xmod", player) * getValue('xmod${data}', player);
 	
 	inline public function getNoteSpeed(note:Note, pN:Int, ?songSpeed:Float)
-		return getCMod(note.column, pN, songSpeed) * note.multSpeed * getXMod(note.column, pN);
+		return getCMod(note.noteData, pN, songSpeed) * note.multSpeed * getXMod(note.noteData, pN);
 	
 
 	public function getActiveMods(pN:Int){
@@ -796,7 +795,7 @@ class ModManager {
 		}
 		else if (style is String) {
 			// most common use of the style var is to just use an existing FlxEase
-			easeFunc = CoolUtil.getEaseFromString(style);
+			easeFunc = FunkinLua.getEaseFromString(style);
 
 		}
 		else if (Reflect.isFunction(style)) {

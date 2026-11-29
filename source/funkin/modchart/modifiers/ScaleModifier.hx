@@ -1,5 +1,30 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.modchart.Modifier.RenderInfo;
+import funkin.playfields.*;
+import funkin.playfields.*;
+import flixel.math.*;
+
+import funkin.modchart.*;
+import funkin.modchart.Modifier;
+
+import Math.sin;
+import Math.cos;
+import Math.tan;
+
+import math.Vector3;
+import math.VectorHelpers;
+import math.CoolMath;
+
+import flixel.FlxSprite;
+import flixel.math.FlxAngle;
+import flixel.math.FlxPoint;
+import flixel.math.FlxMath;
+import flixel.math.FlxMath.lerp;
+
+import funkin.playfields.NoteField;
 class ScaleModifier extends NoteModifier {
 	override function getName() return 'tiny';
 	override function getOrder() return ModifierOrder.PRE_REVERSE;
@@ -90,7 +115,7 @@ class ScaleModifier extends NoteModifier {
 	{
 		if (sprite is NoteObject){
 			var sprite:NoteObject = cast sprite;
-			daScale(sprite, info.scale, sprite.column, player);
+			daScale(sprite, info.scale, sprite.noteData, player);
 		}
 
 		return info;

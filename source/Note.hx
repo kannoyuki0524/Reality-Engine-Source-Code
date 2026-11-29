@@ -6,12 +6,13 @@ import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.math.FlxMath;
 import flixel.util.FlxColor;
+import funkin.playfields.PlayField;
 import flash.display.BitmapData;
 import editors.ChartingState;
 import flixel.math.FlxRect;
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 import flixel.util.FlxStringUtil;
-
+import Rating.HitResult;
 using StringTools;
 
 typedef EventNote = {
@@ -43,6 +44,7 @@ class Note extends NoteObject
 		return swagWidth = val;
 	}
 
+	public var playConfirmAnim:Bool = true;
 	/**
 		If you need to tap the note to hit it, or just have the direction be held when it can be judged to hit.  
 		An example is Stepmania mines
@@ -52,9 +54,9 @@ class Note extends NoteObject
 	/** The maximum amount of time you can release a hold before it counts as a miss **/
 	public var maxReleaseTime:Float = 0.25;
 
-	public var hitResult:Rating = null;
+	public var hitResult:HitResult = {judgment:null, hitDiff:0};
 	
-	public var hitCallback:NoteCallback = function (note:Note){
+	public var hitCallback:NoteCallback = function (note:Note, field:PlayField){
 		trace('default Note Stuffer');
 	};
 	
@@ -78,7 +80,6 @@ class Note extends NoteObject
 	public var modchartOffsetY:Float = 0;
 	public var applyOffset:Bool = false;
 	public var applyColor:Bool = false;
-	public var extraData:Map<String,Dynamic> = []; 
 	public var characters:Array<Character> = [];
 	public var isPixelNote:Bool = PlayState.isPixelStage;
 	
@@ -100,11 +101,10 @@ class Note extends NoteObject
 	public var mustPress:Bool = false;//outdated buddy
 	public var pressAble:Bool = false;
 	//public var noteData:Int = 0;
-	public var canBeHit(get, never):Bool = false;
+	public var canBeHit:Bool = false;
 
-	@:noCompletion function get_canBeHit()
-		return PlayState.instance.judgeManager.judgeNote(this, Conductor.songPosition) != null;
 
+	public var realData:Int; //fuck you haxeflixel
 	public var tooLate:Bool = false;	
 	public static var SUSTAIN_SIZE:Int = 44;
 	public var wasGoodHit:Bool = false;
@@ -153,11 +153,8 @@ class Note extends NoteObject
 	public var noteSplashSat:Float = 0;
 	public var noteSplashBrt:Float = 0;
 
-	public var offsetX:Float = 0;
-	public var offsetY:Float = 0;
 	public var offsetAngle:Float = 0;
 	public var multAlpha:Float = 1;
-	public var multSpeed(default, set):Float = 1;
 	/*
 	public var copyX:Bool = true;
 	public var copyY:Bool = true;
@@ -178,11 +175,13 @@ class Note extends NoteObject
 	public var distance:Float = 2000; //plan on doing scroll directions soon -bb
 	public var targetStrum:StrumNote = null;//kinda deperated?
 	public var hitsoundDisabled:Bool = false;
+	public var causedMiss:Bool = false;
 	public static var NOTE_AMOUNT:Int = 4;
 
 	public static var DEFAULT_SCALE:Float = 0.7;
 
 	private function set_multSpeed(value:Float):Float {
+		if (inEP)
 		resizeByRatio(value / multSpeed);
 		multSpeed = value;
 		//trace('fuck cock');
@@ -191,11 +190,11 @@ class Note extends NoteObject
 
 	public function resizeByRatio(ratio:Float) //haha funny twitter shit
 	{
-		if(isSustainNote && !animation.curAnim.name.endsWith('end'))
+		/*if(isSustainNote && !animation.curAnim.name.endsWith('end'))
 		{
 			scale.y *= ratio;
 			updateHitbox();
-		}
+		}*/
 	}
 
 	private function set_texture(value:String):String {
@@ -253,12 +252,12 @@ class Note extends NoteObject
 			if (isSustainEnd){
 				return END;
 			}else return PART;
-		}else if (tails.length > 0){
+		}else if (tail.length > 0){
 			return HEAD;
 		}
 		return TAP;
 	}
-	public function new(strumTime:Float, noteData:Int, ?prevNote:Note, ?sustainNote:Bool = false, ?inEditor:Bool = false, ?isPixel:Null<Bool> = null, ?fieldIndex:Int = -1)
+	public function new(strumTime:Float, noteData:Int, ?prevNote:Note, ?sustainNote:Bool = false, ?inEditor:Bool = false, ?isPixel:Null<Bool> = null, ?fieldIndex:Int = -1, ?inEP:Bool = false)
 	{
 		super();
 
@@ -284,8 +283,6 @@ class Note extends NoteObject
 		}
 		if(noteData > -1) {
 			texture = '';
-			colorSwap = new NoteColorSwap();
-			shader = colorSwap.shader;
 
 			x += swagWidth * (noteData);
 			if(!isSustainNote && noteData > -1 && noteData < NOTE_AMOUNT) { //Doing this 'if' check to fix the warnings on Senpai songs
@@ -306,37 +303,41 @@ class Note extends NoteObject
 			multAlpha = 0.6;
 			hitsoundDisabled = true;
 			if(downscroll) flipY = true;
-
+			if (inEP)
 			offsetX += width / 2;
 			copyAngle = false;
 
 			animation.play(colArray[noteData % NOTE_AMOUNT] + 'holdend');
 
 			updateHitbox();
-
+	
+			if (inEP)
 			offsetX -= width / 2;
 
+			if (inEP)
 			if (isPixelNote)
 				offsetX += 30;
 
 			if (prevNote.isSustainNote)
 			{
 				prevNote.animation.play(colArray[prevNote.noteData % NOTE_AMOUNT] + 'hold');
-
+				
 				prevNote.scale.y *= Conductor.stepCrochet / 100 * 1.05;
+				
+			if (inEP)
 				if(PlayState.instance != null)
 				{
 					prevNote.scale.y *= PlayState.instance.songSpeed;
 				}
-
+				
 				if(isPixelNote) {
 					prevNote.scale.y *= 1.19;
 					prevNote.scale.y *= (6 / height); //Auto adjust note size
 				}
 				prevNote.updateHitbox();
-
+				
 			}
-
+			
 			if(isPixelNote) {
 				scale.y *= PlayState.daPixelZoom;
 				updateHitbox();
@@ -344,7 +345,8 @@ class Note extends NoteObject
 		} else if(!isSustainNote) {
 			earlyHitMult = 1;
 		}
-		x += offsetX;
+			if (inEP)
+			x += offsetX;
 	}
 
 	var lastNoteOffsetXForPixelAutoAdjusting:Float = 0;
@@ -445,11 +447,10 @@ class Note extends NoteObject
 			animation.add(colArray[noteData] + 'Scroll', [pixelInt[noteData] + 4]);
 		}
 	}
-
+	public var inEP:Bool = false;
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
-		/*
 		if (pressAble)
 		{
 			// ok river
@@ -465,26 +466,26 @@ class Note extends NoteObject
 		else
 		{
 			canBeHit = false;
-
-			if (strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult))
-			{
-				if((isSustainNote && prevNote.wasGoodHit) || strumTime <= Conductor.songPosition)
-					wasGoodHit = true;
+			if (inEP){
+				if (strumTime < Conductor.songPosition + (Conductor.safeZoneOffset * earlyHitMult))
+				{
+					if((isSustainNote && prevNote.wasGoodHit) || strumTime <= Conductor.songPosition)
+						wasGoodHit = true;
+				}
 			}
 		}
-		*/
 		if (tooLate && !inEditor)
 		{
 			if (alpha > 0.3)
 				alpha = 0.3;
 		}
-		/*
-		if (autoFollow){
+		
+		if (autoFollow && inEP){
 			if (targetStrum != null){
 				followStrumNote(targetStrum);
 				clipToStrumNote(targetStrum);
 			}
-		}*/
+		}
 	}
 	override public function toString():String
 	{

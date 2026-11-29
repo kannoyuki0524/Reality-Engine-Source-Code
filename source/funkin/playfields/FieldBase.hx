@@ -6,7 +6,7 @@ import haxe.exceptions.NotImplementedException;
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxColor;
 import flixel.system.FlxAssets.FlxShader;
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 import flixel.FlxObject;
 import haxe.ds.Vector as FastVector;
 import openfl.Vector;
@@ -22,7 +22,7 @@ class RenderObject {
 	public var indices:Vector<Int>;
 	public var zIndex:Float;
 	public var objectType:ObjectType;
-	public var colorSwap:NoteColorSwap;
+	public var colorSwap:ColorSwap;
 	public var antialiasing:Bool;
 }
 

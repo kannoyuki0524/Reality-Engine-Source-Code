@@ -4,13 +4,12 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
 
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 using StringTools;
-
-class StrumNote extends FlxSprite
+import funkin.playfields.*; 
+class StrumNote extends NoteObject
 {
 	public var resetAnim:Float = 0;
-	private var noteData:Int = 0;
 	public var direction:Float = 90;//plan on doing scroll directions soon -bb
 	public var downScroll:Bool = false;//plan on doing scroll directions soon -bb
 	public var sustainReduce:Bool = true;
@@ -52,8 +51,6 @@ class StrumNote extends FlxSprite
 	}
 
 	public function new(x:Float, y:Float, leData:Int, player:Int, ?playField:PlayField) {
-		colorSwap = new NoteColorSwap();
-		shader = colorSwap.shader;
 		noteData = leData;
 		this.player = player;
 		this.noteData = leData;
@@ -157,6 +154,11 @@ class StrumNote extends FlxSprite
 		playAnim('static');
 		ID = noteData;
 	}
+
+	public function pATGOG(){
+		postAddedToGroup();
+		x = defX + StrumNote.getPositionXFromPercent(posX, noteData);
+	}
 	/*
 	public function postAddedToGroup() {
 		playAnim('static');
@@ -236,8 +238,8 @@ class StrumNote extends FlxSprite
 		super.update(elapsed);
 	}
 
-	public function playAnim(anim:String, ?force:Bool = false) {
-		animation.play(anim, force);
+	override public function playAnim(animToPlay:String, isForced:Bool = false, isReversed:Bool = false, frame:Int = 0) {
+		super.playAnim(animToPlay, isForced, isReversed, frame);
 		centerOffsets();
 		centerOrigin();
 		if(animation.curAnim == null || animation.curAnim.name == 'static') {

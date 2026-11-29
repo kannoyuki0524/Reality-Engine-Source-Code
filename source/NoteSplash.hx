@@ -4,7 +4,7 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
 
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 class NoteSplash extends NoteObject
 {
 	private var idleAnim:String;
@@ -20,9 +20,6 @@ class NoteSplash extends NoteObject
 		if(PlayState.SONG.splashSkin != null && PlayState.SONG.splashSkin.length > 0) skin = PlayState.SONG.splashSkin;
 
 		loadAnims(skin);
-
-		colorSwap = new NoteColorSwap();
-		shader = colorSwap.shader;
 
 		setupNoteSplash(x, y, note);
 		antialiasing = ClientPrefs.globalAntialiasing;

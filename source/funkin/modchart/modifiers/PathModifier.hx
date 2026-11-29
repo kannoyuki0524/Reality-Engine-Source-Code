@@ -1,9 +1,16 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.playfields.*;
 import math.CoolMath;
 import math.CoolMath.triangle;
 import math.CoolMath.square;
 import flixel.math.FlxMath.fastSin as sin;
+import flixel.FlxG;
+
+import flixel.math.FlxMath;
+
 import flixel.math.FlxMath.fastCos as cos;
 import math.CoolMath.fastTan as tan;
 class PathModifier extends NoteModifier

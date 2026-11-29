@@ -1,5 +1,12 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.modchart.Modifier.RenderInfo;
+import funkin.playfields.*;
+import funkin.playfields.*;
+import flixel.math.*;
+import flixel.FlxG;
 class ColumnRotateModifier extends NoteModifier { // this'll be rotateX in ModManager
 	override function getName()
 		return 'columnrotater';

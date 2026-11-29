@@ -1,5 +1,28 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.modchart.Modifier.ModifierOrder;
+import funkin.playfields.*;
+
+import funkin.modchart.*;
+import funkin.modchart.Modifier;
+
+import Math.sin;
+import Math.cos;
+import Math.tan;
+
+import math.Vector3;
+import math.VectorHelpers;
+import flixel.FlxG;
+import math.CoolMath;
+
+import flixel.FlxSprite;
+import flixel.math.FlxAngle;
+import flixel.math.FlxPoint;
+import flixel.math.FlxMath;
+import flixel.math.FlxMath.lerp;
+
 class ReverseModifier extends NoteModifier 
 {
 	override function getOrder() 
@@ -57,12 +80,12 @@ class ReverseModifier extends NoteModifier
 	{
 		var swagOffset = Note.halfWidth + modMgr.vPadding; // maybe vPadding can be a field variable?
 		var reversePerc = getReverseValue(data, player);
-		var shift = lerp(swagOffset, FlxG.height - swagOffset, reversePerc);
+		var shift = FlxMath.lerp(swagOffset, FlxG.height - swagOffset, reversePerc);
 		
 		var centerPercent = getCenterValue(player);		
-		shift = lerp(shift, (FlxG.height * 0.5), centerPercent);
+		shift = FlxMath.lerp(shift, (FlxG.height * 0.5), centerPercent);
 		
-		var distance = lerp(visualDiff, -visualDiff, reversePerc);
+		var distance = FlxMath.lerp(visualDiff, -visualDiff, reversePerc);
 
 		distanceVec.setTo(0, distance, 0);
 		VectorHelpers.rotateV3(distanceVec,

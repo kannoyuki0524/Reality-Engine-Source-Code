@@ -60,6 +60,7 @@ class Character extends FunkinSprite
 	public var heyTimer:Float = 0;
 	public var specialAnim:Bool = false;
 	public var animationNotes:Array<Dynamic> = [];
+	public var idleWhenHold:Bool = false;
 	public var stunned:Bool = false;
 	public var singDuration:Float = 4; //Multiplier of how long a character holds the sing pose
 	public var idleSuffix:String = '';
@@ -336,6 +337,21 @@ class Character extends FunkinSprite
 		}
 		super.update(elapsed);
 	}
+
+		public inline function canResetDance(holdingKeys:Bool = false) {
+			var curAnim = animation.name;
+			return curAnim==null || (
+				(!holdingKeys || idleWhenHold)
+				&& holdTimer * 1000 > Conductor.stepCrochet * singDuration
+				&& curAnim.startsWith('sing') 
+				&& !curAnim.endsWith('miss') // will go back to the idle once it finishes
+			);
+		}
+		public function resetDance(){
+			// called when resetting back to idle from a pose
+			// useful for stuff like sing return animations
+			dance();
+		}
 
 	public var danced:Bool = false;
 

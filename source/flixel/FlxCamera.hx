@@ -1,6 +1,6 @@
 package flixel;
 
-import funkin.shaders.NoteColorSwap;
+import funkin.shaders.ColorSwap;
 import ClientPrefs;
 
 import openfl.display.Bitmap;
@@ -805,7 +805,7 @@ class FlxCamera extends FlxBasic
 	}
 
 	public function drawPixels(?frame:FlxFrame, ?pixels:BitmapData, matrix:FlxMatrix, ?transform:ColorTransform, ?blend:BlendMode, ?smoothing:Bool = false,
-			?shader:FlxShader, ?colorSwap:NoteColorSwap):Void
+			?shader:FlxShader, ?colorSwap:ColorSwap):Void
 	{
 		if (FlxG.renderBlit)
 		{
@@ -837,7 +837,7 @@ class FlxCamera extends FlxBasic
 	}
 
 	public function copyPixels(?frame:FlxFrame, ?pixels:BitmapData, ?sourceRect:Rectangle, destPoint:Point, ?transform:ColorTransform, ?blend:BlendMode,
-			?smoothing:Bool = false, ?shader:FlxShader, ?colorSwap:NoteColorSwap):Void
+			?smoothing:Bool = false, ?shader:FlxShader, ?colorSwap:ColorSwap):Void
 	{
 		if (FlxG.renderBlit)
 		{
@@ -881,7 +881,7 @@ class FlxCamera extends FlxBasic
 	}
 
 	public function drawTriangles(graphic:FlxGraphic, vertices:DrawData<Float>, indices:DrawData<Int>, uvtData:DrawData<Float>, ?colors:DrawData<Int>,
-			?position:FlxPoint, ?blend:BlendMode, repeat:Bool = false, smoothing:Bool = false, ?transform:ColorTransform, ?shader:FlxShader, ?colorSwap:NoteColorSwap):Void
+			?position:FlxPoint, ?blend:BlendMode, repeat:Bool = false, smoothing:Bool = false, ?transform:ColorTransform, ?shader:FlxShader, ?colorSwap:ColorSwap):Void
 	{
 		if (FlxG.renderBlit)
 		{

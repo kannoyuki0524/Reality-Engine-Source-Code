@@ -1,5 +1,12 @@
 package funkin.modchart.modifiers;
 
+import flixel.FlxSprite;
+import math.*;
+import funkin.modchart.Modifier.RenderInfo;
+import funkin.playfields.*;
+import funkin.playfields.*;
+import flixel.FlxG;
+import flixel.math.*;
 // Rotates notes and receptors on each axis with the origin at the middle of the player's receptors
 class LocalRotateModifier extends NoteModifier { // this'll be rotateX in ModManager
 	override function getName()

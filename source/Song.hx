@@ -44,6 +44,7 @@ class Song
 	public var hscriptArray:Array<FunkinHScript> = [];
 	public var noteQueue:Array<Array<Array<Note>>> = [];
 	public var scripts:Array<FunkinScript> = [];
+	public var scs = [];
 	public var song:String;
 	public var notes:Array<Note> = [];
 	public var events:Array<EventNote> = []; //SONION

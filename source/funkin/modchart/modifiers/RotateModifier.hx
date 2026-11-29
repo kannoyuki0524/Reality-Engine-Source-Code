@@ -1,5 +1,25 @@
 package funkin.modchart.modifiers;
 
+import funkin.modchart.*;
+import funkin.modchart.Modifier;
+
+import Math.sin;
+import Math.cos;
+import Math.tan;
+
+import math.Vector3;
+import flixel.FlxG;
+import math.VectorHelpers;
+import math.CoolMath;
+
+import flixel.FlxSprite;
+import flixel.math.FlxAngle;
+import flixel.math.FlxPoint;
+import flixel.math.FlxMath;
+import flixel.math.FlxMath.lerp;
+
+
+import funkin.playfields.NoteField;
 class RotateModifier extends NoteModifier { // this'll be rotateX in ModManager
 	override function getName()
 		return '${prefix}rotateX';
