@@ -306,6 +306,7 @@ class EditorPlayState extends MusicBeatSubstate
 								sustainNote.fieldIndex = daNoteField;
 								sustainNote.pressAble = hitAble;
 								sustainNote.autoFollow = true;
+								sustainNote.inEP = true;
 								sustainNote.scrollFactor.set();
 								unspawnNotes.push(sustainNote);
 								swagNote.tail.push(sustainNote);

@@ -571,7 +571,7 @@ class Note extends NoteObject
 		{
 			y = strumY + offsetY + correctionOffset + Math.sin(angleDir) * distance;
 			if (isSustainNote){
-				if (ClientPrefs.vsliceHUD) y += 30;
+				//if (ClientPrefs.vsliceHUD) y += 30;
 				
 				if(myStrum.downScroll)
 					{
@@ -601,7 +601,7 @@ class Note extends NoteObject
 		if (!myStrum.sustainReduce) return;
 
 		var centerY:Float = myStrum.y + offsetY + Note.swagWidth / 2;
-		if (ClientPrefs.vsliceHUD) centerY += 30;
+		//if (ClientPrefs.vsliceHUD) centerY += 30;
 		if(isSustainNote && (pressAble || !ignoreNote || globalRunClip) &&
 			(!pressAble || (wasGoodHit || (prevNote.wasGoodHit && !canBeHit))))
 		{
