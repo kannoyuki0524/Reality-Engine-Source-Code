@@ -44,6 +44,8 @@ class Note extends NoteObject
 		return swagWidth = val;
 	}
 
+	public var defaultFieldChar:Bool = true;
+	public var autoHit:Bool = false;
 	public var playConfirmAnim:Bool = true;
 	/**
 		If you need to tap the note to hit it, or just have the direction be held when it can be judged to hit.  
@@ -145,7 +147,6 @@ class Note extends NoteObject
 	
 	private var colArray:Array<String> = ['purple', 'blue', 'green', 'red'];
 	private var pixelInt:Array<Int> = [0, 1, 2, 3];
-	public var autoHit = false;
 	// Lua shit
 	public var noteSplashDisabled:Bool = false;
 	public var noteSplashTexture:String = null;
@@ -259,7 +260,7 @@ class Note extends NoteObject
 	}
 	public function new(strumTime:Float, noteData:Int, ?prevNote:Note, ?sustainNote:Bool = false, ?inEditor:Bool = false, ?isPixel:Null<Bool> = null, ?fieldIndex:Int = -1, ?inEP:Bool = false)
 	{
-		super();
+		super(NOTE);
 
 		if (prevNote == null)
 			prevNote = this;

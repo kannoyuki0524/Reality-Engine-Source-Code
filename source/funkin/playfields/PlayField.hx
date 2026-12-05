@@ -421,7 +421,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 				}
 				if(daNote.holdingTime < daNote.sustainLength && inControl && !daNote.blockHit){
 					if(!daNote.tooLate && daNote.wasGoodHit){
-						var isHeld:Bool = autoPlayed || keysPressed[daNote.noteData];
+						var isHeld:Bool = (autoPlayed || daNote.autoHit) || keysPressed[daNote.noteData];
 						var wasHeld:Bool = daNote.isHeld;
 						daNote.isHeld = isHeld;
 						isHolding[daNote.noteData] = true;
@@ -454,7 +454,7 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 						}else
 							daNote.tripProgress -= elapsed / (daNote.maxReleaseTime);
 
-						if(daNote.isRoll && autoPlayed && daNote.tripProgress <= 0.5)
+						if(daNote.isRoll && (autoPlayed || daNote.autoHit) && daNote.tripProgress <= 0.5)
 							holdPressCallback(daNote, this); // would set tripProgress back to 1 but idk maybe the roll script wants to do its own shit
 
 						if(daNote.tripProgress <= 0){
@@ -527,13 +527,13 @@ class PlayField extends FlxTypedGroup<FlxBasic>
 		while (garbage.length > 0) 
 			removeNote(garbage.pop());
 
-		if (inControl && autoPlayed)
+		if (inControl)
 		{
 			for(i in 0...keyCount){
 				for (daNote in getTapNotes(i, (note:Note) -> !note.tooLate && !note.wasGoodHit && !note.ignoreNote && !note.hitCausesMiss)){
 					var hitTime:Float = Conductor.songPosition;
 					var hitDiff = Conductor.songPosition - daNote.strumTime;
-					if (isPlayer && (hitDiff + ClientPrefs.ratingOffset) >= (-5 * (Wife3.timeScale>1 ? 1 : Wife3.timeScale)) || hitDiff >= 0){
+					if ((isPlayer && (hitDiff + ClientPrefs.ratingOffset) >= (-5 * (Wife3.timeScale>1 ? 1 : Wife3.timeScale)) || hitDiff >= 0) && (autoPlayed || daNote.autoHit)){
 						daNote.hitResult.set(
 							Rating.getBestJudgement(),
 							(hitDiff > -5) ? -5 : hitDiff,

@@ -483,7 +483,8 @@ class NoteField extends FieldBase
 			}
 			lastMe = bot;
 
-			for (_ in 0...2) {
+			for (_ in 0...field.keyCount)
+			{
 				alphas.push(info.alpha);
 				glows.push(info.glow);
 			}
@@ -532,7 +533,8 @@ class NoteField extends FieldBase
 			zIndex: zIndex + hold.modZIndex,
 			colorSwap: hold.colorSwap,
 			objectType: hold.objType,
-			antialiasing: hold.antialiasing
+			antialiasing: hold.antialiasing,
+			colorAddition: hold.color
 		}
 	}
 
@@ -766,7 +768,8 @@ class NoteField extends FieldBase
 			zIndex: pos.z + sprite.modZIndex,
 			colorSwap: sprite.colorSwap,
 			objectType: sprite.objType,
-			antialiasing: sprite.antialiasing
+			antialiasing: sprite.antialiasing,
+			colorAddition: sprite.color
 		}
 	}
 

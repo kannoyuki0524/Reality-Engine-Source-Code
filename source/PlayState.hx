@@ -1642,7 +1642,7 @@ class PlayState extends MusicBeatState
 
 	function field_noteMissed(daNote:Note, field:PlayField) {
 		if (!field.isPlayer)return;
-		if (!field.autoPlayed && !endingSong) {
+		if ((!field.autoPlayed && !daNote.autoHit) && !endingSong) {
 			noteMiss(daNote, field);
 		}
 	}
@@ -3020,7 +3020,7 @@ class PlayState extends MusicBeatState
 				allNotes.push(swagNote);
 				var floorSus:Int = Math.floor(susLength);
 				if(floorSus > 0) {
-					for (susNote in 0...floorSus+1)
+					for (susNote in 0...floorSus)
 					{
 						oldNote = tempedNotes[Std.int(tempedNotes.length - 1)];
 
@@ -3152,6 +3152,7 @@ class PlayState extends MusicBeatState
 		for (id in 0...strumTargets.length){
 			var playfield = strumTargets[id];
 			playfield.noteQueue = songData.noteQueue[id];
+			playfield.noteField.songSpeed = songSpeed;
 		}
 		curSong = songData.data.song;
 		
@@ -3343,7 +3344,7 @@ class PlayState extends MusicBeatState
 		if (note.gfNote)
 			if (gf != null) chars.push(gf);
 
-		if (chars.length == 0) {
+		if (chars.length == 0 && note.defaultFieldChar) {
 			for (c in field.characters)
 				chars.push(c);
 		}

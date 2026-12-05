@@ -138,7 +138,8 @@ class NotefieldRenderer extends FlxBasic {
 						antialiasing: object.antialiasing,
 						sourceField: field,
 						glowColour: glowColour,  // Maybe this should be part of the regular RenderObject?
-						cameras: field.cameras
+						cameras: field.cameras,
+						colorAddition: object.colorAddition
 					});
 				}
 			}
@@ -166,12 +167,12 @@ class NotefieldRenderer extends FlxBasic {
 			for (n in 0...Std.int(vertices.length / 2)) {
 				var glow = glows[n];
 				var transfarm:ColorTransform = new ColorTransform();
-				transfarm.redMultiplier = (1 - glow) * object.sourceField.color.redFloat;
-				transfarm.greenMultiplier = (1 - glow) * object.sourceField.color.greenFloat;
-				transfarm.blueMultiplier = (1 - glow) * object.sourceField.color.blueFloat;
-				transfarm.redOffset = (object.glowColour.red * glow) * object.sourceField.glowColor.redFloat;
-				transfarm.greenOffset = (object.glowColour.green * glow) * object.sourceField.glowColor.greenFloat;
-				transfarm.blueOffset = (object.glowColour.blue * glow) * object.sourceField.glowColor.blueFloat;
+				transfarm.redMultiplier = (1 - glow) * object.sourceField.color.redFloat * object.colorAddition.redFloat;
+				transfarm.greenMultiplier = (1 - glow) * object.sourceField.color.greenFloat * object.colorAddition.greenFloat;
+				transfarm.blueMultiplier = (1 - glow) * object.sourceField.color.blueFloat * object.colorAddition.blueFloat;
+				transfarm.redOffset = (object.glowColour.red * glow) * object.sourceField.glowColor.redFloat * object.colorAddition.redFloat;
+				transfarm.greenOffset = (object.glowColour.green * glow) * object.sourceField.glowColor.greenFloat * object.colorAddition.greenFloat;
+				transfarm.blueOffset = (object.glowColour.blue * glow) * object.sourceField.glowColor.blueFloat * object.colorAddition.blueFloat;
 				transfarm.alphaMultiplier = alphas[n] * multAlpha;
 				transforms.push(transfarm);
 			}

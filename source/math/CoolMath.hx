@@ -41,7 +41,7 @@ class CoolMath/*Games*/{
 	}
 
 	inline public static function scale(value:Float, clow:Float, chigh:Float, nlow:Float, nhigh:Float):Float
-		return (value - clow) * (nhigh - nlow) / (chigh - clow) + nlow;
+		return ((value - clow) * (nhigh - nlow) / (chigh - clow)) + nlow;
 
 	inline public static function quantizeAlpha(f:Float, interval:Float):Float
 		return Std.int((f+interval/2)/interval) * interval;

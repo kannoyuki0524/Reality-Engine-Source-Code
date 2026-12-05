@@ -308,7 +308,6 @@ class FunkinHScript extends FunkinScript
 			set("MP4Sprite", hxvlc.flixel.FlxVideoSprite);
 		#end
 
-		set("VideoSprite", IndependentVideoSprite);
 	}
 
 	override public function get(varName:String):Dynamic {
