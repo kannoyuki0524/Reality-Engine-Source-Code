@@ -220,8 +220,6 @@ class Conductor
 		for (i in 0...Conductor.bpmChangeMap.length) {
 			if (time >= Conductor.bpmChangeMap[i].songTime)
 				lastChange = Conductor.bpmChangeMap[i];
-			else
-				break;
 		}
 
 		return lastChange;
@@ -238,8 +236,6 @@ class Conductor
 		for (i in 0...Conductor.bpmChangeMap.length) {
 			if (step >= Conductor.bpmChangeMap[i].stepTime)
 				lastChange = Conductor.bpmChangeMap[i];
-			else
-				break;
 		}
 
 		return lastChange;

@@ -3627,6 +3627,11 @@ class PlayState extends MusicBeatState
 		}
 
 
+		super.update(elapsed);
+		if (!paused)
+		modManager.update(elapsed, curDecBeat, curDecStep);
+		updateVisualPosition();
+
 		setOnScripts('curDecStep', curDecStep);
 		setOnScripts('curDecBeat', curDecBeat);
 
@@ -3811,12 +3816,6 @@ class PlayState extends MusicBeatState
 		/*	}
 		}*/
 
-		super.update(elapsed);
-		checkEventNote();
-		if (!paused)
-		modManager.update(elapsed, curDecBeat, curDecStep);
-		updateVisualPosition();
-
 		if (generatedMusic && !inCutscene)
 		{
 			if (!cpuControlled)
@@ -3969,6 +3968,7 @@ class PlayState extends MusicBeatState
 			}
 		}
 		*/
+		checkEventNote();
 		#if debug
 		if(!endingSong && !startingSong) {
 			if (FlxG.keys.justPressed.ONE) {
