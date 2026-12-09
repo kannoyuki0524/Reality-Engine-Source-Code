@@ -4871,19 +4871,9 @@ class PlayState extends MusicBeatState
 		switch (controlStyle)
 		{
 			case 'hitbox':
-				if (!ClientPrefs.ogGameControls)
+				
 				mobileControls.addHitbox(ClientPrefs.hitboxMode);
-				else{
-				mobileControls.addHitbox('V Slice');
-					if (mobileControls.hitbox != null) 
-					{
-						for (hint in 0...mobileControls.hitbox.hints.length)
-						{
-							mobileControls.hitbox.hints[hint].x = playerStrums.members[hint].x - 50;
-							mobileControls.hitbox.hints[hint].alpha = 0.001;
-						}
-					}
-				}
+		
 				mobileControls.addHitboxCamera();
 			case 'custom button':
 				mobileControls.addMobilePad(isReplayOrCpu ? 'NONE' : 'FULL', 'NONE');
@@ -4911,7 +4901,7 @@ class PlayState extends MusicBeatState
 				mobileControls.addMobilePadCamera();
 				setupMobilePadForGameplay();
 		}
-		if (ClientPrefs.ogGameControls){
+		/*if (ClientPrefs.ogGameControls){
 			if (mobileControls.mobilePad != null) 
 					{
 						for (button in 0...mobileControls.mobilePad.buttons.length)
@@ -4924,7 +4914,7 @@ class PlayState extends MusicBeatState
 							}
 						}
 					}
-		}
+		}*/
 		FlxG.cameras.remove(camPauseHUD, false);
 		FlxG.cameras.add(camPauseHUD, false);
 
@@ -4932,14 +4922,14 @@ class PlayState extends MusicBeatState
 		pauseButton.cameras = [camPauseHUD];
 		pauseButton.zIndex = 100;//LMAO?
 		add(pauseButton);
-		if (mobileControls.hitbox != null) 
+		/*if (mobileControls.hitbox != null) 
 		{
 			for (hint in mobileControls.hitbox.hints)
 			{
 				if (hint.deadZones == null) hint.deadZones = [];
 				hint.deadZones.push(pauseButton.button);
 			}
-		}
+		}*/
 	}
 	#end
 
